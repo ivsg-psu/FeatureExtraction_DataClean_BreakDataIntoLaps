@@ -666,28 +666,37 @@ if exist(autoinstallFolderSearch,'dir')
 	cd(currentFolder); % Return to the root directory
 end
 end % fcn_INTERNAL_checkForAutoinstall
+
+
 %% fcn_INTERNAL_setupWorkspace
 function fcn_INTERNAL_setupWorkspace 
 
-%% Install dependencies
+thisRepoString = 'BreakDataIntoLaps';
+
+%%%%
+%  Install dependencies
 % Define a universal resource locator (URL) pointing to the repos of
 % dependencies to install. Note that DebugTools is always installed
 % automatically, first, even if not listed:
 ith_repo = 0;
 
-
-
 ith_repo = ith_repo+1;
 dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
 dependencySubfolders{ith_repo} = {'Functions','Data'};
+dependencyInstallRootName{ith_repo} = 'PathClass';
+dependencySubdependencyRootNames{ith_repo} = {'DebugTools','GPSClass'}; 
 
 ith_repo = ith_repo+1;
 dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath';
 dependencySubfolders{ith_repo} = {''};
+dependencyInstallRootName{ith_repo} = 'GetUserInputPath';
+dependencySubdependencyRootNames{ith_repo} = {'PathClass','PlotRoad','GPSClass','BreakDataIntoLaps'}; 
 
 ith_repo = ith_repo+1;
 dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
 dependencySubfolders{ith_repo} = {'Functions','Data'};
+dependencyInstallRootName{ith_repo} = 'PlotRoad';
+dependencySubdependencyRootNames{ith_repo} = {'DebugTools','GPSClass','BreakDataIntoLaps','PathClass','GetUserInputPath'};  
 
 % ith_repo = ith_repo+1;
 % dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary';
@@ -697,8 +706,24 @@ dependencySubfolders{ith_repo} = {'Functions','Data'};
 % dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary';
 % dependencySubfolders{ith_repo} = {'Functions','testFixtures','GridMapGen'};
 
+%%%% 
+% Collect all the dependencies together in one list
+directDependencies = {};
+indirectDependencies = {};
 
-% Check if prior installs exist
+for jth_repo = 1:length(dependencyURLs)
+	directDependencies = unique([directDependencies; dependencyInstallRootName{jth_repo}], 'stable');
+	indirectDependencies = unique([indirectDependencies; dependencySubdependencyRootNames{jth_repo}], 'stable');
+end
+indirectDependencies = unique([indirectDependencies;directDependencies]);
+
+fprintf(1,'This %s repo has the following direct dependencies:\n',thisRepoString)
+fprintf('\t%s\n', directDependencies{:});
+fprintf(1,'This %s repo has the following indirect dependencies:\n', thisRepoString)
+fprintf('\t%s\n', indirectDependencies{:});
+
+%%%%
+%  Check if prior installs exist
 [flag_previousDebugFound, func_handle_addSubdirectoriesToPath, func_handle_autoInstallReposDebug, func_handle_isThisComputerOnline] = fcn_INTERNAL_checkForPriorDebugInstall;
 [flag_previousAutoinstallFound, func_handle_autoInstallReposAutoinstall] = fcn_INTERNAL_checkForAutoinstall;
 
@@ -773,12 +798,14 @@ fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
 
 
 
-%% Set environment flags for input checking in Laps library
+%%%%
+%  Set environment flags for input checking in Laps library
 % These are values to set if we want to check inputs or do debugging
 setenv('MATLABFLAG_LAPS_FLAG_CHECK_INPUTS','1');
 setenv('MATLABFLAG_LAPS_FLAG_DO_DEBUG','0');
 
-%% Set environment flags that define the ENU origin
+%%%%
+%  Set environment flags that define the ENU origin
 % This sets the "center" of the ENU coordinate system for all plotting
 % functions
 % Location for Test Track base station
@@ -787,7 +814,8 @@ setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
 setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
 
 
-%% Set environment flags for plotting
+%%%%
+%  Set environment flags for plotting
 % These are values to set if we are forcing image alignment via Lat and Lon
 % shifting, when doing geoplot. This is added because the geoplot images
 % are very, very slightly off at the test track, which is confusing when
@@ -797,7 +825,8 @@ setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
 
 
 
-%% Set up warnings
+%%%%
+%  Set up warnings
 thisVersion = version('-release');
 thisVersionYear = str2double(thisVersion(1:4));
 
