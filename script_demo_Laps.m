@@ -9,7 +9,7 @@
 % If you have questions or comments, please contact Sean Brennan at
 % sbrennan@psu.edu
 %
-% IVSG template: main demo v1.1 (2026-11-29)
+% IVSG template: main demo v1.2 (2026-11-29)
 %
 % The purpose of the code is to break data into "laps", namely portions of
 % data defined by start and end points, and in some cases, even allowing
@@ -248,6 +248,8 @@
 % - Removed the Releases folder (2023 zip files). Releases are installed
 %   % from GitHub only, so old code cannot bypass version control
 % - .gitignore: added LargeData/ and Office lock files
+% - Bootstrap v1.2 (from the template): ProjectFolders is the only list
+%   % of folders put on the path; no change for this repo
 
 
 % TO-DO:
@@ -280,7 +282,8 @@ repoSettings.ExpectedRelease = '2025b';
 repoSettings.ProjectFolders = {'Functions','Data'};
 
 % Class repos only: set to true to create the Submissions and StudentWork
-% folders and to add Assignments and Submissions to the path
+% folders. Folders go on the path only if listed in ProjectFolders above
+% (for example 'Assignments' or 'Submissions')
 repoSettings.FlagClassRepo = false;
 
 % Dependencies: the GitHub repos this repo needs. DebugTools is always
@@ -667,7 +670,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-%% IVSG BOOTSTRAP v1.1 (2026-11-29) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% IVSG BOOTSTRAP v1.2 (2026-11-29) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:
 % everything a repo changes is in "Settings for this repo (EDIT HERE)" at
 % the top of this file. A newer version of this block is copied over the
@@ -850,11 +853,20 @@ else
 	func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
 end
 
-% Add this repo's folders to the path
-this_project_folders = repoSettings.ProjectFolders;
+%% Class repos only: create the Submissions and StudentWork folders
+% Done before the path is set, so that Submissions exists when it is added
 if repoSettings.FlagClassRepo
-	this_project_folders = [this_project_folders(:)', {'Assignments','Submissions'}];
+	if ~exist(fullfile(pwd,'Submissions'),'dir')
+		mkdir('Submissions');
+	end
+	if ~exist(fullfile(pwd,'StudentWork'),'dir')
+		mkdir('StudentWork');
+	end
 end
+
+% Add this repo's folders to the path. ProjectFolders is the only list of
+% folders put on the path, including class folders such as Assignments
+this_project_folders = repoSettings.ProjectFolders;
 fprintf(1,'\tAdding this project folders to the path: \n');
 for ith_folder = 1:length(this_project_folders)
 	thisFolder = this_project_folders{ith_folder};
@@ -913,16 +925,6 @@ if contains(thisPath,'-')
 end
 
 
-%% Class repos only: create the Submissions and StudentWork folders
-if repoSettings.FlagClassRepo
-	if ~exist(fullfile(pwd,'Submissions'),'dir')
-		mkdir('Submissions');
-	end
-	if ~exist(fullfile(pwd,'StudentWork'),'dir')
-		mkdir('StudentWork');
-	end
-end
-
 end % Ends fcn_INTERNAL_setupWorkspace
 
-%% IVSG BOOTSTRAP v1.1 (2026-11-29) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% IVSG BOOTSTRAP v1.2 (2026-11-29) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
