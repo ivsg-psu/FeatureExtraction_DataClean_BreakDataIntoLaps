@@ -33,3 +33,9 @@ octave-workspace
 
 # Folders
 Utilities/
+
+# Large data, backed up internally, never committed
+LargeData/
+
+# Office lock files
+~$*
