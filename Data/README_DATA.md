@@ -1,5 +1,7 @@
 # README_DATA.md
-Last update:  2022-07-08 by S. Brennan
+Last update:  2026-11-29 by S. Brennan
+
+IVSG template: README_DATA v1.0 (2026-11-29)
 
 This readme is based on the IVSG README template in the repository: Errata_Tutorials_ReadmeTemplate. The goal of a readme is to guide users by providing information on how to get started, installations, Help and other information about your project. In IVSG, we typically edit markdown files (such as README.md) in Visual Code Studio (vscode) because it allows preview of the markdown. To see the preview in vscode, you can right-click on the editor Tab and select Open Preview (Ctrl+Shift+V) or use the Command Palette (Ctrl+Shift+P) to run the Markdown: Open Preview to the Side command (Ctrl+K V). In general, opening the preview to the side is easier to edit (Ctrl+K V).
 

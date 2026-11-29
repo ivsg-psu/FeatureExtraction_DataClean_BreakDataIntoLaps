@@ -29,6 +29,8 @@ Search for this, and you will find!
   </p>
 </p>
 
+IVSG template: README v1.0 (2026-11-29)
+
 ***
 
 <!-- TABLE OF CONTENTS -->
@@ -77,7 +79,7 @@ Search for this, and you will find!
       </ul>
     </li>
     <li><a href="#license">License</a></li>
-    <li><a href="#major-release-versions">Major Release Versions</a></li>
+    <li><a href="#release-notes">Release notes</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -109,7 +111,7 @@ To get a local copy up and running follow these simple steps.
 
 ### Installation
 
-1. Make sure to run MATLAB R2025a or later. The code requires at least R2021a, because the functions use arguments blocks with Name=Value optional inputs (see <a href="#calling-convention-required-inputs-then-namevalue-options">Calling Convention</a>), and it is tested on 2025 releases.
+1. Make sure to run MATLAB R2025b or later. The code requires at least R2021a, because the functions use arguments blocks with Name=Value optional inputs (see <a href="#calling-convention-required-inputs-then-namevalue-options">Calling Convention</a>), and it is tested on 2025 releases.
 
 2. Clone the repo
 
@@ -135,7 +137,6 @@ The following are the top level directories within the repository:
  <li>/Functions folder: All functions of the Laps library, each with an associated test script.</li>
  <li>/Images folder: Images used in this README.</li>
  <li>/Installer folder: The installer function that script_demo_Laps uses to download and install the dependencies.</li>
- <li>/Releases folder: Zip files of early releases of this repo (2023). Current releases are on the repo's GitHub Releases page.</li>
  <li>/Utilities folder: Created by the installer on the first run of script_demo_Laps. Holds the dependencies, one folder per library, named by library and release date (for example, ./Utilities/DebugTools_2026_11_17). This folder is not part of the repo.</li>
 </ul>
 
@@ -405,9 +406,9 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ***
 
-## Major Release Versions
+## Release notes
 
-Releases are listed newest first. Early releases (2023) are also included as zip files in the Releases folder.
+Releases are listed newest first. Each release is installed from GitHub; old zip files of the code are no longer kept in the repo.
 
 ### 2026_11_18 (upcoming): Name=Value inputs (breaking change)
 
@@ -418,6 +419,8 @@ Releases are listed newest first. Early releases (2023) are also included as zip
 * Plotting functions plot into the current figure when no FigNum is given, and accept row cell arrays. Legends are labeled.
 * Fixed: excursion-zone check, debug-mode crash in segment zones, demo zone centers. Tests tightened, including true 3D and option-name tests.
 * README updated: dependencies are installed from GitHub rather than included in the repo; corrected zone formats and lap boundaries; added calling convention and release notes.
+* Moved to IVSG template v1.1: the demo script's settings are in "EDIT HERE" sections and its install code is the verbatim "IVSG BOOTSTRAP" block, which also lists the dependencies before installing. Any MATLAB release other than R2025b gets a warning.
+* Removed the Releases folder of 2023 zip files: releases are installed from GitHub only.
 
 ### 2026_02_10
 
@@ -447,7 +450,7 @@ Releases are listed newest first. Early releases (2023) are also included as zip
 
 ### 2023_02_08 and 2023_02_01
 
-* Web-based installs (zips in Releases/).
+* Web-based installs (zip files in a Releases folder, since removed).
 
 ### 2022
 

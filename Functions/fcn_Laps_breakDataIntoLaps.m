@@ -186,6 +186,10 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_11_29 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_Laps_breakDataIntoLaps
+%   % * Renamed internal functions to the fcn_INTERNAL_ prefix
 
 % TO-DO:
 %
@@ -343,8 +347,8 @@ if Nlaps>0
     % The entry path is everything up to the start of the first lap, and
     % the exit path is everything from the end of the last lap onward.
     % Single-point fragments are returned as empty.
-    entry_path = INTERNAL_sliceIfMoreThanOnePoint(input_path, cell_array_of_entry_indices{1});
-    exit_path  = INTERNAL_sliceIfMoreThanOnePoint(input_path, cell_array_of_exit_indices{end});
+    entry_path = fcn_INTERNAL_sliceIfMoreThanOnePoint(input_path, cell_array_of_entry_indices{1});
+    exit_path  = fcn_INTERNAL_sliceIfMoreThanOnePoint(input_path, cell_array_of_exit_indices{end});
 end
 
 if flag_do_debug
@@ -425,8 +429,8 @@ if flag_do_plots
     else
         endZoneHandles = fcn_Laps_plotZoneDefinition(end_definition,PlotStyle='r',FigNum=figNum);
     end
-    INTERNAL_labelZoneForLegend(startZoneHandles,'Start zone');
-    INTERNAL_labelZoneForLegend(endZoneHandles,'End zone');
+    fcn_INTERNAL_labelZoneForLegend(startZoneHandles,'Start zone');
+    fcn_INTERNAL_labelZoneForLegend(endZoneHandles,'End zone');
 
     % Build the legend once, after everything is plotted, from the
     % DisplayName of each visible line
@@ -453,8 +457,8 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% INTERNAL_labelZoneForLegend
-function INTERNAL_labelZoneForLegend(cellArrayOfZoneHandles, labelString)
+%% fcn_INTERNAL_labelZoneForLegend
+function fcn_INTERNAL_labelZoneForLegend(cellArrayOfZoneHandles, labelString)
 % Gives the first zone handle (point-zone center or segment line) the
 % legend label, and hides the remaining zone handles (boundary circle or
 % direction arrow) from the legend so each zone gets one legend entry.
@@ -469,10 +473,10 @@ for ith_handle = 1:numel(cellArrayOfZoneHandles)
         set(thisHandle,'HandleVisibility','off');
     end
 end
-end % Ends INTERNAL_labelZoneForLegend
+end % Ends fcn_INTERNAL_labelZoneForLegend
 
-%% INTERNAL_sliceIfMoreThanOnePoint
-function sliced_path = INTERNAL_sliceIfMoreThanOnePoint(input_path, indices)
+%% fcn_INTERNAL_sliceIfMoreThanOnePoint
+function sliced_path = fcn_INTERNAL_sliceIfMoreThanOnePoint(input_path, indices)
 % Returns the rows of input_path given by indices, or empty if the indices
 % select fewer than two points (a single point is not a path).
 if length(indices)>1
@@ -480,4 +484,4 @@ if length(indices)>1
 else
     sliced_path = [];
 end
-end % Ends INTERNAL_sliceIfMoreThanOnePoint
+end % Ends fcn_INTERNAL_sliceIfMoreThanOnePoint
