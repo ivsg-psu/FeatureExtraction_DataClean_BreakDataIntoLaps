@@ -1,0 +1,13 @@
+[
+  {
+    "Name": "DebugTools",
+    "URL": "https://github.com/ivsg-psu/Errata_Tutorials_DebugTools",
+    "Subfolders": ["Functions", "Data"]
+  },
+  {
+    "Name": "PathClass",
+    "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
+    "Subfolders": ["Functions", "Data"],
+    "Prefix": "Path"
+  }
+]
