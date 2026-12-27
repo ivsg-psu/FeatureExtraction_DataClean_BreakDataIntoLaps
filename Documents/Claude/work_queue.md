@@ -1,5 +1,5 @@
 # Work queue: BreakDataIntoLaps   (updated 2026-12-27)
-Next IDs: Q009 · S001 · W010 · D009 · T002 · B002 · L001 · R001
+Next IDs: Q010 · S001 · W010 · D011 · T002 · B002 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -56,7 +56,7 @@ Next IDs: Q009 · S001 · W010 · D009 · T002 · B002 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q009** (asked through the Kit) How should BreakDataIntoLaps' releases be named? The template uses the short name (`Laps_2026_12_27`); every release of this repo so far starts with `BreakDataIntoLaps_`. (A) Keep `BreakDataIntoLaps_`: installers recognise and remove older copies by that first word. (B) Change to `Laps_`. Claude goes on with A.
+- none
 
 ### Tests to run
 *T-step ranges and the design file they are in.*

@@ -19,7 +19,7 @@
   | `fcn_Laps_fillSampleLaps(-1)` | `fcn_Laps_fillSampleLaps(FigNum=-1)` |
 
   `fcn_Laps_plotPointZoneDefinition` and `fcn_Laps_plotSegmentZoneDefinition` change like `fcn_Laps_plotZoneDefinition`.
-* The functions no longer need DebugTools. Wrong inputs are still errors, now each with its own ID (for example `Laps:checkZoneType:badZone`), so code that checked the old error text must be changed.
+* Error IDs and texts for wrong inputs are new. The functions no longer use DebugTools' input checks. The same wrong inputs are still errors, now each with its own ID, `Laps:<function>:<what>` (for example `Laps:checkZoneType:badZone`). Code that catches these errors by their old ID (`MyFunction:fileNotFound`) or by their text must be changed.
 
 **What is new**
 

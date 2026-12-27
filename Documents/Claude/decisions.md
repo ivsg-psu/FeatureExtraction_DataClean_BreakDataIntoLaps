@@ -48,3 +48,11 @@ Affects: W001, W008, T001.
 ## D008 · 2026-12-27 05:07 ET · Sean Brennan (clicked in this repo's chat)
 Claude may run the installer in an empty test folder again, as often as this release needs it.  ← Q008 A
 Affects: the clean install test.
+
+## D009 · 2026-12-27 about 05:00 ET · Sean Brennan (in the Kit's chat, passed on by the Kit's session)
+The change list of the template update is approved (Kit Q392 A). Names, inputs and results of library functions stay as they are.
+Affects: W008.
+
+## D010 · 2026-12-27 05:16 ET · the Kit's default, told to Sean
+The release keeps the name `BreakDataIntoLaps_2026_12_27` (or the date of the day): installers know older copies by that first word. `Images/Laps_MainImage.jpg` stays unless Sean says otherwise.  ← Q009 A
+Affects: W001, W009.
