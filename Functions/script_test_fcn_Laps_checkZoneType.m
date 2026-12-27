@@ -30,6 +30,10 @@
 %   %   % checks that figure, not gcf, which can change in hidden runs
 %   % * Each DEMO case explains the inputs of its call and can be copied as it
 %   %   % is; lines only the test needs are marked
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
+%   % * The FAST section no longer says there is no fast mode
+%   % * The speed comparison says what it times, and how long it takes
 
 % TO-DO:
 %
@@ -113,7 +117,18 @@ assert(isequal(output_start_zone_definition,[2 3; 0 0]))
 % This function plots nothing, so the figure stays without axes
 assert(isempty(findobj(figHandle,'Type','axes')));
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
 
 close all;
@@ -185,7 +200,7 @@ end
 % Figures start with 8
 
 close all;
-fprintf(1,'Figure: 8XXXXXX: FAST mode cases (there are no fast modes for plotting functions) \n');
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Basic example - NO FIGURE
 figNum = 80001;
@@ -227,7 +242,7 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Compare speeds of normal mode, checks off by environment variable, and fast mode
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum);
@@ -237,7 +252,9 @@ zoneDefinition = [2 3 0 0]; % Radius of 2, 3 points, centered at 0 0
 
 Niterations = 50;
 
-% Do calculation without pre-calculation
+fprintf(1,'Timing %.0f calls in each of three modes (less than 1 s)...\n', Niterations);
+
+% Normal mode
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -246,7 +263,7 @@ for ith_test = 1:Niterations
 end
 slow_method = toc;
 
-% Do calculation with pre-calculation, FAST_MODE on
+% Fast mode, FigNum=-1
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -318,8 +335,8 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
-
+%% BUG
+% (none yet)
 
 %% Fail conditions
 if 1==0
@@ -381,5 +398,5 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

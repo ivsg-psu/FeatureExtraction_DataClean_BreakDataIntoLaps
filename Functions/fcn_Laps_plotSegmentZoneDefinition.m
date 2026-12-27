@@ -99,6 +99,8 @@ function cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinit
 %   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
 %   % * Every plotting call is given its axes handle
 %   % * Added the template version line (function v1.2)
+%   % * Section titles and the end of the file are as in the template; no
+%   %   % change to the code
 
 % TO-DO:
 %
@@ -225,7 +227,7 @@ magnitude = sum((zoneDefinition(2,:)-zoneDefinition(1,:)).^2,2).^0.5;
 unit_direction = (zoneDefinition(2,:)-zoneDefinition(1,:))./magnitude*[cos(pi/2) -sin(pi/2); sin(pi/2) cos(pi/2)];
 vector_with_magnitude = unit_direction*magnitude/2; % Use smaller ratio to make it look good.
 
-%% Any debugging?
+%% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _                 
 %  |  __ \     | |                
@@ -338,5 +340,19 @@ end
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file); 
 end
-end
 
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% (none)

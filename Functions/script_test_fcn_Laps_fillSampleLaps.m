@@ -27,6 +27,9 @@
 %   % * Each DEMO case explains the inputs of its call and can be copied as it
 %   %   % is; lines only the test needs are marked
 %   % * Added test 20001
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
+%   % * The speed comparison says what it times, and how long it takes
 
 % TO-DO:
 %
@@ -83,7 +86,18 @@ assert(isequal(Nlaps,length(laps_array)));
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
 
 close all;
@@ -168,7 +182,7 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Compare speeds of normal mode, checks off by environment variable, and fast mode
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum);
@@ -176,7 +190,9 @@ close(figNum);
 
 Niterations = 20;
 
-% Do calculation without pre-calculation
+fprintf(1,'Timing %.0f calls in each of three modes (less than 1 s)...\n', Niterations);
+
+% Normal mode
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -184,7 +200,7 @@ for ith_test = 1:Niterations
 end
 slow_method = toc;
 
-% Do calculation with pre-calculation, FAST_MODE on
+% Fast mode, FigNum=-1
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -253,7 +269,8 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG
+% (none yet)
 
 %% Fail conditions
 if 1==0
@@ -272,7 +289,7 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 

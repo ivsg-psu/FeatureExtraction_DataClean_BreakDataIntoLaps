@@ -36,6 +36,8 @@
 %   % * Each DEMO case explains the inputs of its call and can be copied as it
 %   %   % is; lines only the test needs are marked
 %   % * Removed commented-out code from the fast-mode section
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
 
 % TO-DO:
 %
@@ -261,7 +263,18 @@ sgtitle(figHandle, titleString, 'Interpreter','none');
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
 
 close all;
@@ -324,7 +337,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases (there are no fast modes for plottin
 
 % close all;
 
-%% BUG 
+%% BUG
+% (none yet)
+
 %% Fail conditions
 if 1==0
     
@@ -340,7 +355,7 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_checkPlotHandles
 function fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, Nexpected, figNumExpected)

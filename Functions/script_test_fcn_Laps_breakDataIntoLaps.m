@@ -56,6 +56,9 @@
 %   % * Each DEMO case explains the inputs of its call and can be copied as it
 %   %   % is; lines only the test needs are marked
 %   % * Removed switched-off plotting blocks from the DEMO cases
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
+%   % * The speed comparison says what it times, and how long it takes
 
 % TO-DO:
 %
@@ -311,6 +314,10 @@ assert(~isempty(findobj(figHandle,'Type','axes')));
 %                                                    
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
 
 %% TEST case: Returns nothing since there is no portion of the path in the
 % criteria
@@ -976,7 +983,7 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Compare speeds of normal mode, checks off by environment variable, and fast mode
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum);
@@ -994,7 +1001,9 @@ excursion_definition = []; % empty
 
 Niterations = 50;
 
-% Do calculation without pre-calculation
+fprintf(1,'Timing %.0f calls in each of three modes (less than 1 s)...\n', Niterations);
+
+% Normal mode
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -1008,7 +1017,7 @@ for ith_test = 1:Niterations
 end
 slow_method = toc;
 
-% Do calculation with pre-calculation, FAST_MODE on
+% Fast mode, FigNum=-1
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -1089,7 +1098,9 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG
+% (none yet)
+
 %% Fail conditions
 % These run as tests 20012 and 20013 above
 if 1==0
@@ -1169,7 +1180,7 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_loadExampleXYData
 function tempXYdata = fcn_INTERNAL_loadExampleXYData(dataSetNumber)
