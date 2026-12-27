@@ -16,3 +16,26 @@ Affects: <W-IDs, files, skills>
 Set up this repo from Claude_BrennanStarterKit with profiles core, matlab.
 Why: uniform behavior across projects.
 Affects: CLAUDE.md, .claude/, Documents/Claude/.
+
+D002 to D005 were given in the Kit's chat between 4:22 and 4:26 AM and passed on by the Kit's session; the wording is the Kit's, not Sean's own words.
+
+## D002 · 2026-12-27 04:26 ET · Sean Brennan
+Both goals of the work queue stand (G1 correct laps, G2 usable from the README).  ← Q001 A
+Affects: work_queue.md.
+
+## D003 · 2026-12-27 04:26 ET · Sean Brennan
+Paths can be in any flat X-Y frame in any one unit, as long as the zones use the same.  ← Q002 B
+Affects: README.md, help texts, the axis labels of fcn_Laps_plotLapsXY, CLAUDE.md.
+
+## D004 · 2026-12-27 04:26 ET · Sean Brennan
+Prepare a release of the Name=Value change with a 2026 date; the old release `BreakDataIntoLaps_2025_11_18` keeps its name.  ← Q004 A
+Affects: W001, README.md release notes.
+
+## D005 · 2026-12-27 04:26 ET · the Kit's default, no objection from Sean so far
+Drop GetUserInputPath and PlotRoad from the demo's install list and the README; ask RepoCensus who calls the library, and keep working.  ← Q003, Q005
+Why: a second search found no call to either library in this repo or in the installed PathClass.
+Affects: W006, W007, script_demo_Laps.m, README.md.
+
+## D006 · 2026-12-27 04:39 ET · Sean Brennan (clicked in this repo's chat)
+Claude may run the installer once in an empty test folder (it downloads DebugTools and PathClass), and may update `CLAUDE.md` with these answers.  ← Q006 A, Q007 A
+Affects: the clean install test, CLAUDE.md.

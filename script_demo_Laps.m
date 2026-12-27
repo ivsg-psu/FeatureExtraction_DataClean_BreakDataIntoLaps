@@ -250,6 +250,25 @@
 % - .gitignore: added LargeData/ and Office lock files
 % - Bootstrap v1.2 (from the template): ProjectFolders is the only list
 %   % of folders put on the path; no change for this repo
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_Laps
+%   % * No longer installs GetUserInputPath and PlotRoad, and no longer
+%   %   % sets PlotRoad's flags: nothing in this repo calls them
+%   % * Comments give the unit of every length. The library itself works
+%   %   % in any one unit
+% - In fcn_Laps_checkZoneType, fcn_Laps_findPointZoneStartStopAndMinimum
+%   % * Fixed bug where a point zone with a radius of 0, or with 0 points,
+%   %   % was accepted. Both now give an error
+% - In fcn_Laps_plotLapsXY
+%   % * Axis labels no longer say meters
+% - In fcn_Laps_breakDataIntoLapIndices, fcn_Laps_breakDataIntoLaps,
+%   % fcn_Laps_findSegmentZoneStartStop
+%   % * Headers state the units and the lap boundaries of point zones
+% - In five test scripts
+%   % * Wrong inputs and 3D zones are now tested; before, these cases were
+%   %   % listed under Fail conditions and never ran
+% (new release)
 
 
 % TO-DO:
@@ -299,33 +318,9 @@ repoSettings.DependencySubfolders{ithRepo} = {'Functions','Data'};
 repoSettings.DependencyInstallRootNames{ithRepo} = 'PathClass';
 repoSettings.DependencySubdependencyRootNames{ithRepo} = {'DebugTools','GPSClass'};
 
-ithRepo = length(repoSettings.DependencyURLs) + 1;
-repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath';
-repoSettings.DependencySubfolders{ithRepo} = {''};
-repoSettings.DependencyInstallRootNames{ithRepo} = 'GetUserInputPath';
-repoSettings.DependencySubdependencyRootNames{ithRepo} = {'PathClass','PlotRoad','GPSClass','BreakDataIntoLaps'};
-
-ithRepo = length(repoSettings.DependencyURLs) + 1;
-repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
-repoSettings.DependencySubfolders{ithRepo} = {'Functions','Data'};
-repoSettings.DependencyInstallRootNames{ithRepo} = 'PlotRoad';
-repoSettings.DependencySubdependencyRootNames{ithRepo} = {'DebugTools','GPSClass','BreakDataIntoLaps','PathClass','GetUserInputPath'};
-
 
 %% Settings for installed libraries (EDIT HERE)
-% Laps plots with PlotRoad, so these PlotRoad settings are switched on.
-
-% PlotRoad: the "center" of the ENU coordinate system for all plotting
-% functions (here, the Test Track base station)
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE','40.86368573');
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
-
-% PlotRoad: shifts in latitude and longitude that align MATLAB's geoplot
-% images with true positions (the images are very slightly off at the
-% Test Track)
-setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
-setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
+% None are needed: Laps uses DebugTools and PathClass with their defaults.
 
 
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%
@@ -403,7 +398,11 @@ disp('Welcome to the demo code for the Laps library!')
 % a 2x2 matrix. An example of a line segment definition is the start line
 % and finish line of a race.
 %
-% To illustrate both definitions, we first create some data to plot:
+% Units: the path can be in any flat X-Y frame and any one unit of length,
+% as long as the zones use the same frame and unit. This demo uses meters.
+%
+% To illustrate both definitions, we first create some data to plot, with
+% points every 0.1 meters:
 
 full_steps = (-1:0.1:1)';
 zero_full_steps = 0*full_steps; %#ok<NASGU>
@@ -431,13 +430,13 @@ fcn_Laps_plotLapsXY(path_examples,FigNum=figNum);
 
 figNum = 444;
 
-zone_center = [0.8 0];
-zone_radius = 2;
-num_points = 3;
+zone_center = [0.8 0]; % X and Y of the center, in meters
+zone_radius = 2; % Radius in meters
+num_points = 3; % Consecutive points needed inside the zone
 point_zone_definition = [zone_radius num_points zone_center];
 fcn_Laps_plotPointZoneDefinition(point_zone_definition,PlotStyle='g',FigNum=figNum);
 
-segment_zone_definition = [0.8 0; 1.2 0];
+segment_zone_definition = [0.8 0; 1.2 0]; % [Xstart Ystart; Xend Yend] in meters
 fcn_Laps_plotSegmentZoneDefinition(segment_zone_definition,PlotStyle='b',FigNum=figNum);
 
 
@@ -458,8 +457,8 @@ figNum = 1;
 query_path = ...
     [full_steps 0.4*ones_full_steps];
 
-zone_center = [0 0]; % Located at [0,0]
-zone_radius = 0.2; % with radius 0.2
+zone_center = [0 0]; % Located at [0,0] meters
+zone_radius = 0.2; % with radius 0.2 meters
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -480,8 +479,8 @@ figNum = 2;
 query_path = ...
     [full_steps 0.2*ones_full_steps];
 
-zone_center = [0 0]; % Located at [0,0]
-zone_radius = 0.2; % with radius 0.2
+zone_center = [0 0]; % Located at [0,0] meters
+zone_radius = 0.2; % with radius 0.2 meters
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -498,8 +497,8 @@ assert(isempty(zone_min_indices));
 query_path = ...
     [full_steps 0.2*ones_full_steps];
 
-zone_center = [0.05 0]; % Located at [0.05,0]
-zone_radius = 0.23; % with radius 0.23
+zone_center = [0.05 0]; % Located at [0.05,0] meters
+zone_radius = 0.23; % with radius 0.23 meters
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -520,8 +519,8 @@ figNum = 3;
 query_path = ...
     [half_steps zero_half_steps];
 
-zone_center = [-0.02 0]; % Located at [-0.02,0]
-zone_radius = 0.2; % with radius 0.2
+zone_center = [-0.02 0]; % Located at [-0.02,0] meters
+zone_radius = 0.2; % with radius 0.2 meters
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -550,8 +549,8 @@ figNum = 5;
 query_path = ...
     [full_steps 0*ones_full_steps; -full_steps 0.1*ones_full_steps; full_steps 0.2*ones_full_steps ];
 
-zone_center = [0.05 0]; % Located at [0.05,0]
-zone_radius = 0.23;
+zone_center = [0.05 0]; % Located at [0.05,0] meters
+zone_radius = 0.23; % with radius 0.23 meters
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -588,10 +587,10 @@ fcn_Laps_plotLapsXY(laps_array,FigNum=figNum);
 %% Show fcn_Laps_plotZoneDefinition.m
 % Plots the zone, allowing user-defined colors. For example, the figure
 % below shows a radial zone for the start, and a line segment for the end.
-start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0 0]
+start_definition = [10 3 0 0]; % Radius 10 meters, 3 points must pass near [0 0] meters
 fcn_Laps_plotZoneDefinition(start_definition,PlotStyle='g',FigNum=figNum);
 
-end_definition = [40 -40; 80 -40]; % must cross a line segment starting at [40 -40], ending at [80 -40]
+end_definition = [40 -40; 80 -40]; % must cross a line segment starting at [40 -40] meters, ending at [80 -40] meters
 fcn_Laps_plotZoneDefinition(end_definition,PlotStyle='r',FigNum=figNum);
 
 %% Call the fcn_Laps_breakDataIntoLaps function, plot in figure 2
@@ -599,8 +598,8 @@ fcn_Laps_plotZoneDefinition(end_definition,PlotStyle='r',FigNum=figNum);
 % repo that breaks data into laps. Note: for radial zone definitions, the
 % image illustrates how a lap starts at the first point within a start
 % zone, and ends at the last point before exiting the end zone.
-start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0 0]
-end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
+start_definition = [10 3 0 0]; % Radius 10 meters, 3 points must pass near [0 0] meters
+end_definition = [30 3 0 -60]; % Radius 30 meters, 3 points must pass near [0,-60] meters
 
 excursion_definition = []; % empty
 figNum = 2;
@@ -629,8 +628,8 @@ laps_array = fcn_Laps_fillSampleLaps(FigNum=-1);
 % Use the last data
 tempXYdata = laps_array{dataSetNumber};
 
-start_definition = [10 0; -10 0]; % start at [10 0], end at [-10 0]
-end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
+start_definition = [10 0; -10 0]; % start at [10 0] meters, end at [-10 0] meters
+end_definition = [30 3 0 -60]; % Radius 30 meters, 3 points must pass near [0,-60] meters
 excursion_definition = []; % empty
 
 [lap_cellArrayOfPaths, entry_traversal, exit_traversal] = fcn_Laps_breakDataIntoLaps(...

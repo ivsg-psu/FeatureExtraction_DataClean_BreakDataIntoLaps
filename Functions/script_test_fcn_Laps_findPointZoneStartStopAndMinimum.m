@@ -17,6 +17,11 @@
 %   % * Converted calls to Name=Value optional inputs
 %   % * Speed comparison now also times input checks turned off by
 %   %   % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_findPointZoneStartStopAndMinimum
+%   % * Added test 20001 (wrong inputs), whose cases were only listed under
+%   %   % Fail conditions and never ran
 
 % TO-DO:
 %
@@ -464,6 +469,58 @@ assert(isequal(zone_min_indices,  [12; 31]));
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% Test cases start here. These are very simple, usually trivial
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: wrong inputs give an error
+figNum = 20001;
+titleString = sprintf('TEST case: wrong inputs give an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+query_path = [(-1:0.1:1)' zeros(21,1)];
+
+% Each row: path, zone center, zone radius, points needed inside the zone
+wrongInputs = {
+    query_path,  0.05,         0.23,  3;   % Center has 1 column
+    query_path,  [0.05 0 0],   0.23,  3;   % Center has 3 columns
+    query_path,  [0.05 0 0 2], 0.23,  3;   % Center has 4 columns
+    query_path,  [0.05 0],    -0.23,  3;   % Radius is negative
+    query_path,  [0.05 0],     0,     3;   % Radius is zero
+    query_path,  [0.05 0],     0.23, -3;   % Number of points is negative
+    query_path,  [0.05 0],     0.23,  0;   % Number of points is zero
+    query_path,  [0.05 0],     0.23,  3.2; % Number of points is not an integer
+    [query_path zeros(21,1)], [0.05 0], 0.23, 3; % Path has 3 columns
+    };
+
+% The input checks must be on for this test. Save the user's settings and
+% restore them afterward.
+old_check_inputs = getenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS");
+old_do_debug     = getenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG");
+setenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS","1");
+setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG","0");
+flags_didError = false(size(wrongInputs,1),1);
+for ith_case = 1:size(wrongInputs,1)
+    try
+        fcn_Laps_findPointZoneStartStopAndMinimum(...
+            wrongInputs{ith_case,1},...
+            wrongInputs{ith_case,2},...
+            wrongInputs{ith_case,3},...
+            MinPointsInZone=wrongInputs{ith_case,4});
+    catch
+        flags_didError(ith_case) = true;
+    end
+end
+setenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS",old_check_inputs);
+setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG",old_do_debug);
+assert(all(flags_didError));
+
+% The same call with good inputs works
+zone_start_indices = fcn_Laps_findPointZoneStartStopAndMinimum(query_path,[0.05 0],0.23,MinPointsInZone=3);
+assert(~isempty(zone_start_indices));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

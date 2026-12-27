@@ -64,7 +64,8 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %      query_path: the path, in format [X Y] where the matrix is [N by 2].
 %      The path definition here is consistent with the Paths library of
 %      functions. Note: the function does not yet support 3D paths but can
-%      easily be modified for this.
+%      easily be modified for this. The path can be in any one unit of
+%      length, as long as zone_center and zone_radius use the same unit.
 %
 %      zone_center: the center point of the zone, in the format
 %      zone_center = [X Y], given as a [1 x 2] matrix. 3D centers are not
@@ -143,6 +144,12 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_findPointZoneStartStopAndMinimum
+%   % * Fixed bug where a radius of 0, or MinPointsInZone=0, passed the
+%   %   % input checks. Both now give an error
+%   % * Header states the units
 
 % TO-DO:
 %
@@ -218,8 +225,8 @@ if 0==flag_max_speed
         % Check the zone_center input, 2 columns, 1 row
         fcn_DebugTools_checkInputsToFunctions(zone_center, '2column_of_numbers',[1 1]);
 
-        % Check the zone_radius input, 1 column, 1 row
-        fcn_DebugTools_checkInputsToFunctions(zone_radius, 'positive_1column_of_numbers',[1 1]);
+        % Check the zone_radius input, 1 column, 1 row, greater than zero
+        fcn_DebugTools_checkInputsToFunctions(zone_radius, 'strictlypositive_1column_of_numbers',[1 1]);
 
     end
 end
@@ -230,7 +237,7 @@ temp = options.MinPointsInZone;
 if ~isempty(temp)
     minimum_number_of_indices_in_zone = temp;
     if flag_check_inputs
-        fcn_DebugTools_checkInputsToFunctions(minimum_number_of_indices_in_zone, 'positive_1column_of_integers',1);
+        fcn_DebugTools_checkInputsToFunctions(minimum_number_of_indices_in_zone, 'strictlypositive_1column_of_integers',1);
     end
 end
 

@@ -49,7 +49,8 @@ function [zone_start_indices, zone_end_indices] = ...
 %      query_path: the path, in format [X Y] where the matrix is [N by 2].
 %      The path definition here is consistent with the Paths library of
 %      functions. Note: the function does not yet support 3D paths but can
-%      easily be modified for this.
+%      easily be modified for this. The path can be in any one unit of
+%      length, as long as segment_definition uses the same unit.
 %
 %      segment_definition: the segment defining the crossing criteria
 %      defined by the start and end points in the format of a 2x2 array
@@ -119,6 +120,10 @@ function [zone_start_indices, zone_end_indices] = ...
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_findSegmentZoneStartStop
+%   % * Header states the units; no change to the code
 
 % TO-DO:
 %

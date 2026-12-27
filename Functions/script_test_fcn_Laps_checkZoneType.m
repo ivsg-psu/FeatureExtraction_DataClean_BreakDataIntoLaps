@@ -19,6 +19,11 @@
 %   % * Converted calls to Name=Value optional inputs
 %   % * Speed comparison now also times input checks turned off by
 %   %   % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_checkZoneType
+%   % * Added tests 20001 (3D zones) and 20002 (wrong zones), which were
+%   %   % only listed under Fail conditions and never ran
 
 % TO-DO:
 %
@@ -91,6 +96,63 @@ assert(isequal(output_start_zone_definition,[2 3; 0 0]))
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% Test cases start here. These are very simple, usually trivial
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: 3D zones are flattened to 2D (two warnings are expected)
+figNum = 20001;
+titleString = sprintf('TEST case: 3D zones are flattened to 2D (two warnings are expected)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Point zone in 3D: [radius num_points X Y Z]
+lastwarn('');
+[flag_start_is_a_point_type, output_start_zone_definition] = ...
+    fcn_Laps_checkZoneType([2 3 0 0 0], 'start_definition');
+assert(contains(lastwarn,'flattened into 2D'));
+assert(isequal(1,flag_start_is_a_point_type))
+assert(isequal(output_start_zone_definition,[2 3 0 0]))
+
+% Segment zone in 3D: [X_start Y_start Z_start; X_end Y_end Z_end]
+lastwarn('');
+[flag_start_is_a_point_type, output_start_zone_definition] = ...
+    fcn_Laps_checkZoneType([2 3 0; 0 0 0], 'start_definition');
+assert(contains(lastwarn,'flattened into 2D'));
+assert(isequal(0,flag_start_is_a_point_type))
+assert(isequal(output_start_zone_definition,[2 3; 0 0]))
+
+%% TEST case: wrong zones give an error that names the input
+figNum = 20002;
+titleString = sprintf('TEST case: wrong zones give an error that names the input');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+wrongZones = {
+    [2 3];                % Point zone without a center
+    [2 3 4 5 6 7 8];      % Point zone with too many columns
+    [2 3 0 4; 0 0 0 0];   % Segment zone with too many columns
+    [2; 3];               % Segment zone with too few columns
+    [-1 2 3 4];           % Radius is negative
+    [0 2 3 4];            % Radius is zero
+    [1 0 3 4];            % Number of points is zero
+    [1 2.5 3 4];          % Number of points is not an integer
+    };
+
+for ith_zone = 1:length(wrongZones)
+    % The zone is checked in normal mode and in fast mode
+    for thisFigNum = {[], -1}
+        errorMessage = '';
+        try
+            fcn_Laps_checkZoneType(wrongZones{ith_zone}, 'start_definition', FigNum=thisFigNum{1});
+        catch ME
+            errorMessage = ME.message;
+        end
+        assert(contains(errorMessage,'start_definition input must be a zone type'));
+    end
+end
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %

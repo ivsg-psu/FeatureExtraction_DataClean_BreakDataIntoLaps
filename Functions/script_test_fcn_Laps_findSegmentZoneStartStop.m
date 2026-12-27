@@ -17,6 +17,11 @@
 %   % * Converted calls to Name=Value optional inputs
 %   % * Speed comparison now also times input checks turned off by
 %   %   % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_findSegmentZoneStartStop
+%   % * Added tests 20001 (wrong segments) and 20002 (3D segment), whose
+%   %   % cases were only listed under Fail conditions and never ran
 
 % TO-DO:
 %
@@ -354,6 +359,56 @@ assert(isequal(zone_end_indices,[2; 4; 6; 9; 11]));
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% Test cases start here. These are very simple, usually trivial
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: wrong segments give an error
+figNum = 20001;
+titleString = sprintf('TEST case: wrong segments give an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+query_path = [(-1:0.1:1)' 0.4*ones(21,1)];
+wrongSegments = {
+    [0; 1];           % Each point has 1 column
+    [0 0 0 0; 0 1 0 0]; % Each point has 4 columns
+    [0 0];            % Only one point
+    [0 0; 0 1; 0 2];  % Three points
+    };
+
+% The input checks must be on for this test. Save the user's settings and
+% restore them afterward.
+old_check_inputs = getenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS");
+old_do_debug     = getenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG");
+setenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS","1");
+setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG","0");
+flags_didError = false(length(wrongSegments),1);
+for ith_case = 1:length(wrongSegments)
+    try
+        fcn_Laps_findSegmentZoneStartStop(query_path, wrongSegments{ith_case});
+    catch
+        flags_didError(ith_case) = true;
+    end
+end
+setenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS",old_check_inputs);
+setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG",old_do_debug);
+assert(all(flags_didError));
+
+%% TEST case: a 3D segment is flattened to 2D (a warning is expected)
+figNum = 20002;
+titleString = sprintf('TEST case: a 3D segment is flattened to 2D (a warning is expected)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+query_path = [(-1:0.1:1)' 0.4*ones(21,1)];
+lastwarn('');
+[zone_start_indices, zone_end_indices] = ...
+    fcn_Laps_findSegmentZoneStartStop(query_path, [0 0 5; 0 1 5]);
+assert(contains(lastwarn,'flattened into 2D'));
+assert(isequal(zone_start_indices,10));
+assert(isequal(zone_end_indices,11));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

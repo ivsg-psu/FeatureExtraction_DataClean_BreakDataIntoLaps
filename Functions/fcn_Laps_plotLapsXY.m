@@ -86,6 +86,10 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_plotLapsXY
+%   % * Axis labels no longer say meters, since the path can be in any unit
 
 % TO-DO:
 %
@@ -238,8 +242,8 @@ end
 % Add labels?
 if flag_this_is_a_new_figure
     title('X vs Y')
-    xlabel('X [m]')
-    ylabel('Y [m]')
+    xlabel('X [unit of the path]')
+    ylabel('Y [unit of the path]')
 
     % Make axis slightly larger
     temp = axis;

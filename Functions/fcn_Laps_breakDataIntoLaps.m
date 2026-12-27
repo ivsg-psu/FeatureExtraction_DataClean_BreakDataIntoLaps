@@ -58,7 +58,9 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 %      input_path: a N x 2 or N x 3 set of coordinates representing the
 %      [X Y] or [X Y Z] coordinates, in sequence, of a path that is to be
 %      broken up into laps. Only the XY columns are used to detect laps;
-%      all columns are kept in the outputs.
+%      all columns are kept in the outputs. The path can be in any flat X-Y
+%      frame and any one unit of length, as long as the zones use the same
+%      frame and unit.
 %
 %      start_definition: the condition, defined as a point/radius or line
 %      segment, defining the start condition to break the data into laps.
@@ -190,6 +192,10 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 % 2026_11_29 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_Laps_breakDataIntoLaps
 %   % * Renamed internal functions to the fcn_INTERNAL_ prefix
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_breakDataIntoLaps
+%   % * Header states the units; no change to the code
 
 % TO-DO:
 %

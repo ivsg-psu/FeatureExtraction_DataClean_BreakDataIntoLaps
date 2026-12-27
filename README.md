@@ -94,7 +94,7 @@ The most common location of our testing is the Larson Test Track, and we regular
 This "Laps" code assists in breaking recorded path data into paths by defining specific start and end locations, for example from intersection "A" to stop sign "B". Specifically, the purpose of this code is to break data into "laps", namely segments of data that are defined by a clear start condition and end condition. The code finds when a given path meets the "start" condition, then meets the "end" condition, and returns every portion of the path that is inside both conditions. There are many advanced features as well, including the ability to define excursion zones, the number of points that must be within a zone for it to activate, and the ability to extract the portions of the path before and after the laps, in addition to the data for each lap.
 
 * Inputs:
-  * a path, given as an N x 2 [X Y] or N x 3 [X Y Z] array of points. Laps are found using the X and Y columns only; all columns are kept in the outputs.
+  * a path, given as an N x 2 [X Y] or N x 3 [X Y Z] array of points. Laps are found using the X and Y columns only; all columns are kept in the outputs. The path can be in any flat X-Y frame and any one unit of length, as long as the zones use the same frame and unit.
   * the start, end, and optional excursion zones, each given as either a point and radius or a line segment (see <a href="#definition-of-endpoints">Definition of Endpoints</a>).
 * Outputs:
   * one array of points, or of row indices, for each lap
@@ -151,10 +151,6 @@ The following libraries are downloaded and installed automatically by script_dem
 * [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions.
 
 * [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - The PathClassLibrary contains tools used to find intersections of the data with particular line segments, which is used to find start/end/excursion locations in the functions. It is also used to create the random sample laps.
-
-* [PathPlanning_PathTools_GetUserInputPath](https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath) - The GetUserInputPath repo allows users to draw their own test paths by clicking on a figure.
-
-* [FieldDataCollection_VisualizingFieldData_PlotRoad](https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad) - The PlotRoad repo provides plotting utilities used by the library.
 
 Each library is installed into its own folder under ./Utilities, named by library and release date. If you wish to put these libraries in different directories, the dependency list in script_demo_Laps.m can be modified, but the user will have to make these edits directly.
 
@@ -294,7 +290,7 @@ Each of the functions has an associated test script, using the convention
 script_test_fcn_fcnname
 ```
 
-where fcnname is the function name as listed above. Besides the demo and test cases, each test script has a fast-mode section that times each function with input checks on, with input checks turned off by environment variable, and in fast mode (FigNum=-1).
+where fcnname is the function name as listed above. Besides the demo and test cases, the test script of each function that does calculations has a fast-mode section. It times the function with input checks on, with input checks turned off by environment variable, and in fast mode (FigNum=-1). The plotting functions have no fast mode, so their test scripts do not time them.
 
 As well, each of the functions includes a well-documented header that explains inputs and outputs. These are supported by MATLAB's help style so that one can type:
 
@@ -410,17 +406,35 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 Releases are listed newest first. Each release is installed from GitHub; old zip files of the code are no longer kept in the repo.
 
-### 2026_11_18 (upcoming): Name=Value inputs (breaking change)
+### 2026_12_27: Name=Value inputs (breaking change)
 
-* BREAKING: optional inputs are now Name=Value pairs (EndZone, ExcursionZone, MinPointsInZone, PlotStyle, FigNum). Positional optional inputs no longer work. Requires MATLAB R2021a or later. This repo is the pilot for the other IVSG libraries.
+* BREAKING: optional inputs are now Name=Value pairs (EndZone, ExcursionZone, MinPointsInZone, PlotStyle, FigNum). Positional optional inputs no longer work. Requires MATLAB R2021a or later. This repo is the pilot for the other IVSG libraries. An old call such as
+
+  ```matlab
+  laps = fcn_Laps_breakDataIntoLaps(inputPath, startZone, endZone, [], 1);
+  ```
+
+  is now written
+
+  ```matlab
+  laps = fcn_Laps_breakDataIntoLaps(inputPath, startZone, EndZone=endZone, FigNum=1);
+  ```
+
+* The demo no longer installs GetUserInputPath and PlotRoad, which the library does not use.
+* Plots made by fcn_Laps_plotLapsXY no longer label the axes in meters, since the path can be in any unit of length.
+* Fixed: a point zone with a radius of 0, or with 0 points, was accepted. Both now give an error.
+* Wrong inputs are now tested, and the help texts state the units and the lap boundaries.
 * Fast mode is FigNum=-1. Input checks can also be turned off with the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
+* README updated: dependencies are installed from GitHub rather than included in the repo; corrected zone formats and lap boundaries; added calling convention and release notes.
+* Moved to IVSG template v1.2: the demo script's settings are in "EDIT HERE" sections and its install code is the verbatim "IVSG BOOTSTRAP" block, which also lists the dependencies before installing. Any MATLAB release other than R2025b gets a warning.
+* Removed the Releases folder of 2023 zip files: releases are installed from GitHub only.
+
+### 2026_11_18 (released under the name BreakDataIntoLaps_2025_11_18)
+
 * fcn_Laps_breakDataIntoLaps now calls fcn_Laps_breakDataIntoLapIndices (about 400 duplicated lines removed). N x 3 paths now work with point zones.
 * When no laps are found, fcn_Laps_breakDataIntoLapIndices returns the whole path as the entry.
 * Plotting functions plot into the current figure when no FigNum is given, and accept row cell arrays. Legends are labeled.
-* Fixed: excursion-zone check, debug-mode crash in segment zones, demo zone centers. Tests tightened, including true 3D and option-name tests.
-* README updated: dependencies are installed from GitHub rather than included in the repo; corrected zone formats and lap boundaries; added calling convention and release notes.
-* Moved to IVSG template v1.1: the demo script's settings are in "EDIT HERE" sections and its install code is the verbatim "IVSG BOOTSTRAP" block, which also lists the dependencies before installing. Any MATLAB release other than R2025b gets a warning.
-* Removed the Releases folder of 2023 zip files: releases are installed from GitHub only.
+* Fixed: excursion-zone check, debug-mode crash in segment zones, demo zone centers. Tests tightened, including true 3D tests.
 
 ### 2026_02_10
 

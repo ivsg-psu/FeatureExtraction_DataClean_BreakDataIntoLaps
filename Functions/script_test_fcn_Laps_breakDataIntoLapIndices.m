@@ -19,6 +19,12 @@
 %   % * Converted calls to Name=Value optional inputs
 %   % * Speed comparison now also times input checks turned off by
 %   %   % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_breakDataIntoLapIndices
+%   % * Added tests 20010 (wrong zones) and 20011 (3D zones), which were
+%   %   % only listed under Fail conditions and never ran
+%   % * Fail conditions now use data that exists
 
 % TO-DO:
 %
@@ -956,6 +962,76 @@ assert(isequal(21,max(cell_array_of_lap_indices{1})));
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+%% TEST case: wrong zones give an error that names the input
+figNum = 20010;
+titleString = sprintf('TEST case: wrong zones give an error that names the input');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+tempXYdata = fcn_INTERNAL_loadExampleData(9);
+goodZone = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
+wrongZones = {
+    [1 2];      % Not a point zone and not a segment zone
+    [-1 2 3 4]; % Radius is negative
+    [0 2 3 4];  % Radius is zero
+    [1 0 3 4];  % Number of points is zero
+    };
+
+for ith_zone = 1:length(wrongZones)
+    % As the start zone
+    errorMessage = '';
+    try
+        fcn_Laps_breakDataIntoLapIndices(tempXYdata, wrongZones{ith_zone});
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,'start_definition input must be a zone type'));
+
+    % As the end zone
+    errorMessage = '';
+    try
+        fcn_Laps_breakDataIntoLapIndices(tempXYdata, goodZone, EndZone=wrongZones{ith_zone});
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,'end_definition input must be a zone type'));
+
+    % As the excursion zone
+    errorMessage = '';
+    try
+        fcn_Laps_breakDataIntoLapIndices(tempXYdata, goodZone, ExcursionZone=wrongZones{ith_zone});
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,'excursion_definition input must be a zone type'));
+end
+
+%% TEST case: 3D zones give the same laps as 2D zones (warnings are expected)
+figNum = 20011;
+titleString = sprintf('TEST case: 3D zones give the same laps as 2D zones (warnings are expected)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+tempXYdata = fcn_INTERNAL_loadExampleData(9);
+
+% Start as a segment zone, end as a point zone, both with an added Z value
+expectedIndices = fcn_Laps_breakDataIntoLapIndices(...
+    tempXYdata, [10 0; -10 0], EndZone=[30 3 0 -60]);
+lastwarn('');
+actualIndices = fcn_Laps_breakDataIntoLapIndices(...
+    tempXYdata, [10 0 5; -10 0 5], EndZone=[30 3 0 -60 5]);
+assert(contains(lastwarn,'flattened into 2D'));
+assert(isequal(3,length(actualIndices)));
+assert(isequal(expectedIndices,actualIndices));
+
+% Start and excursion as point zones, both with an added Z value
+expectedIndices = fcn_Laps_breakDataIntoLapIndices(...
+    tempXYdata, [10 3 0 0], ExcursionZone=[30 3 0 -60]);
+lastwarn('');
+actualIndices = fcn_Laps_breakDataIntoLapIndices(...
+    tempXYdata, [10 3 0 0 5], ExcursionZone=[30 3 0 -60 5]);
+assert(contains(lastwarn,'flattened into 2D'));
+assert(~isempty(actualIndices));
+assert(isequal(expectedIndices,actualIndices));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -1193,47 +1269,49 @@ assert(~any(figHandles==figNum));
 %% BUG 
 
 %% Fail conditions
+% These run as tests 20010 and 20011 above
 if 1==0
-    %
+        tempXYdata = fcn_INTERNAL_loadExampleData(9);
+
         %% Fails because start_definition is not correct type
         start_definition = [1 2];
         [lap_traversals, input_and_exit_traversals] = fcn_Laps_breakDataIntoLapIndices(...
-            single_lap.traversal{1},...
+            tempXYdata,...
             start_definition); %#ok<*ASGLU>
 
         %% Fails because start_definition is not correct type
         % Radius input is negative
         start_definition = [-1 2 3 4];
         [lap_traversals, input_and_exit_traversals] = fcn_Laps_breakDataIntoLapIndices(...
-            single_lap.traversal{1},...
+            tempXYdata,...
             start_definition);
 
         %% Fails because start_definition is not correct type
         % Radius input is negative
         start_definition = [0 2 3 4];
         [lap_traversals, input_and_exit_traversals] = fcn_Laps_breakDataIntoLapIndices(...
-            single_lap.traversal{1},...
+            tempXYdata,...
             start_definition);
 
         %% Fails because start_definition is not correct type
         % Num_inputs input is not positive
         start_definition = [1 0 3 4];
         [lap_traversals, input_and_exit_traversals] = fcn_Laps_breakDataIntoLapIndices(...
-            single_lap.traversal{1},...
+            tempXYdata,...
             start_definition);
 
         %% Warning because start_definition is 3D not 2D
         % Start_zone definition is a 3D point [radius num_points X Y Z]
         start_definition = [1 2 3 4 5];
         [lap_traversals, input_and_exit_traversals] = fcn_Laps_breakDataIntoLapIndices(...
-            single_lap.traversal{1},...
+            tempXYdata,...
             start_definition);
 
         %% Warning because start_definition is 3D not 2D
         % Start_zone definition is a 3D point [X Y Z; X Y Z]
         start_definition = [1 2 3; 4 5 6];
         [lap_traversals, input_and_exit_traversals] = fcn_Laps_breakDataIntoLapIndices(...
-            single_lap.traversal{1},...
+            tempXYdata,...
             start_definition);
 
         %% Warning because end_definition is 3D not 2D
@@ -1242,7 +1320,7 @@ if 1==0
         end_definition = [1 2 3 4 5];
 
         [lap_traversals, input_and_exit_traversals] = fcn_Laps_breakDataIntoLapIndices(...
-            single_lap.traversal{1},...
+            tempXYdata,...
             start_definition,...
             EndZone=end_definition);
 
@@ -1253,7 +1331,7 @@ if 1==0
         excursion_definition = [1 2 3 4 5];
 
         [lap_traversals, input_and_exit_traversals] = fcn_Laps_breakDataIntoLapIndices(...
-            single_lap.traversal{1},...
+            tempXYdata,...
             start_definition,...
             EndZone=end_definition,...
             ExcursionZone=excursion_definition);

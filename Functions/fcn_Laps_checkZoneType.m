@@ -72,6 +72,12 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_checkZoneType
+%   % * Fixed bug where a point zone with a radius of 0, or with 0 points,
+%   %   % was accepted. Both now give an error
+%   % * Corrected the sizes in the error message (1x4, 1x5, 2x2, 2x3)
 
 % TO-DO:
 %
@@ -165,16 +171,17 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Check if it is a point zone by seeing if it is a 4x1 or 5x1
+% Check if it is a point zone by seeing if it is a 1x4 or 1x5
 try
     % Check if it is 4 or 5 columns with exactly 1 row?
     fcn_DebugTools_checkInputsToFunctions(zoneDefinition, '4or5column_of_numbers',[1 1]);
     
-    % Check the zone_radius input is positive
-    fcn_DebugTools_checkInputsToFunctions(zoneDefinition(1,1), 'positive_1column_of_numbers',[1 1]);
-    
-    % Check that the num_points field is an integer
-    fcn_DebugTools_checkInputsToFunctions(zoneDefinition(1,2), 'positive_1column_of_integers',1);
+    % Check that the zone_radius input is greater than zero. NOTE: the
+    % 'positive_' types of DebugTools accept zero; 'strictlypositive_' do not
+    fcn_DebugTools_checkInputsToFunctions(zoneDefinition(1,1), 'strictlypositive_1column_of_numbers',[1 1]);
+
+    % Check that the num_points field is an integer greater than zero
+    fcn_DebugTools_checkInputsToFunctions(zoneDefinition(1,2), 'strictlypositive_1column_of_integers',1);
     
     % If got here - it should be a point_zone!
     flag_is_a_point_zone_type = 1;
@@ -200,7 +207,7 @@ catch
         fcn_DebugTools_checkInputsToFunctions(zoneDefinition, '2or3column_of_numbers',[2 2]);
         
     catch
-        error('The %s input must be a zone type: either a 4x1 or 5x1 variable in the case of a point zone, or a 2x2 or 3x2 variable in the case of a segment zone. Type ''help fcn_Laps_breakDataIntoLapIndices'' for more details.', stringLabel);
+        error('The %s input must be a zone type: either a 1x4 or 1x5 variable in the case of a point zone, with a radius and a whole number of points that are both greater than zero, or a 2x2 or 2x3 variable in the case of a segment zone. Type ''help fcn_Laps_breakDataIntoLapIndices'' for more details.', stringLabel);
     end
     
     % If got here - it should be a segment_zone!

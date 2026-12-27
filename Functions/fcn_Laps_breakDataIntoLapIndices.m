@@ -23,17 +23,19 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 % requirement for this is checked.
 %
 % The start_zone_definition condition defines how a lap should start,
-% namely the conditions wherein the given path is beginning the lap.
-% The XY point of the path immediately prior to the start condition
-% being met is considered the start of the lap. Note: this can cause
-% path indices to be repeated if laps are stacked onto each other after
+% namely the conditions wherein the given path is beginning the lap. For a
+% point zone, the lap starts at the first point of the path inside the
+% zone. For a segment zone, the lap starts at the point of the path
+% immediately before the segment is crossed. Note: this can cause path
+% indices to be repeated if laps are stacked onto each other after
 % partitioning.
 %
 % The end_zone_definition condition, an optional input, defines how a lap
-% should end, namely the conditions wherein the given path is ending
-% the lap. The XY point of the path immediately after to the end
-% condition being met is considered the end of the lap. Note: this can
-% cause indices to be repeated as noted in the start condition.
+% should end, namely the conditions wherein the given path is ending the
+% lap. For a point zone, the lap ends at the last point of the path inside
+% the zone. For a segment zone, the lap ends at the point of the path
+% immediately after the segment is crossed. Note: this can cause indices to
+% be repeated as noted in the start condition.
 %
 % The excursion_zone_definition condition, an optional input, defines a
 % condition that must be met after the start condition and before the end
@@ -46,10 +48,8 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 % (1) For point conditions, the inputs are condition = [radius num_points X
 % Y] wherein X and Y specify the XY coordinates for the point, and radius
 % specifies the radius from the point that the traversal must pass, and
-% num_points specify the number of points that must be in the zone for the
-% condition to be met. The minimum distance from the portion of the
-% traversal within the radius to the XY point is considered the
-% corresponding best condition.
+% num_points specify the number of consecutive points that must be strictly
+% inside the zone for the condition to be met.
 %
 % (2) For line segment conditions, the inputs are condition formatted as:
 % [X_start Y_start; X_end Y_end] wherein start denotes the starting
@@ -79,6 +79,8 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %      input_path: a N x 2 or N x 3 set of coordinates representing the
 %      [X Y] or [X Y Z] coordinates, in sequence, of a path that is to be
 %      broken up into laps. Only the XY columns are used to detect laps.
+%      The path can be in any flat X-Y frame and any one unit of length, as
+%      long as the zones use the same frame and unit.
 %
 %      start_zone_definition: the condition, defined as a point/radius or
 %      line segment, defining the start condition to break the data into
@@ -180,6 +182,12 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_breakDataIntoLapIndices
+%   % * Header and comments now state where laps start and end in point
+%   %   % zones as the code does it, and state the units; no change to the
+%   %   % code
 
 % TO-DO:
 %
@@ -359,9 +367,8 @@ if flag_start_is_a_point_type==1
     % Define start zone and indices based on point zone type:
     % A point zone is the location meeting the distance criteria, and where
     % the path has at least minimum_width points inside the given area.
-    % Among these points, find the minimum distance index. The start point
-    % is the index immediately prior to the minimum.
-    
+    % The lap starts at the first of these points.
+
     zone_center = start_zone_definition(1,3:end);
     zone_radius = start_zone_definition(1,1);
     zone_num_points = start_zone_definition(1,2);
@@ -506,16 +513,11 @@ end % Ends check to see if keep going
 % statements that look for the following sequence order to define a
 % complete lap:
 %
-% start index
-% find minimum index in start zone and record index before minimum - this
-% is the start of the lap
-% end of start zone
-% excursion index
-% end of exursion zone (use end of start zone if excursions not used)
-% end index
-% find minimum index in end zone and record index after minimum - this is
-% the end of the lap
-% start of end zone
+% start of a start zone - this is the start of the lap
+% end of the next excursion zone (if excursions are not used, the index
+% after the end of the start zone)
+% start of the next end zone
+% end of that end zone - this is the end of the lap
 %
 % Once a lap is found, the loop is rewound back to the start of the last
 % end-index zone, in case the next start point is hiding in there
