@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_plotSegmentZoneDefinition.m
 % Tests fcn_Laps_plotSegmentZoneDefinition.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
        
 % REVISION HISTORY:
 %
@@ -26,6 +28,11 @@
 %   %   % current figure, matching its title
 %   % * Added case 10007: figNum of -1, and DisplayName labels
 %   % * Converted calls to Name=Value optional inputs (PlotStyle, FigNum)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_plotSegmentZoneDefinition
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
 
 % TO-DO:
 %
@@ -58,13 +65,13 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: basic demo');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % For it to use defaults
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4], FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -76,20 +83,20 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Call the plot command without figure number to show it defaults to last figure
 figNum = 10002;
 titleString = sprintf('DEMO case: Call the plot command without figure number to show it defaults to last figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % For it to use defaults
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4]);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -101,13 +108,13 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?;
 
 % Make sure plot went into the current figure, not a new one
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Show that can set the color
 figNum = 10003;
 titleString = sprintf('DEMO case: Show that can set the color');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % First, put it into our figure
 % to show that it will auto-label the axes and create a new figure (NOT
@@ -115,9 +122,9 @@ figure(figNum); clf;
 figure(11);
 plotStyle = 'b.-';
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],PlotStyle=plotStyle,FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -129,19 +136,19 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Show that can set the figure without specifying plot color
 figNum = 10004;
 titleString = sprintf('DEMO case: Show that can set the figure without specifying plot color');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % leave the plot style empty
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -153,21 +160,19 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Call the plot command to show how it works. First, put it into our figure
 figNum = 10005;
 titleString = sprintf('DEMO case: Call the plot command to show how it works. First, put it into our figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
-% to show that it will auto-label the axes and create a new figure (NOT
-% figure 11 here) to plot the data.
-figNum = 11121;
-plotStyle = 'g.-.';
+% The call names the figure to plot into
+plotStyle = 'g.-';
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],PlotStyle=plotStyle,FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -179,18 +184,18 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Call to show coloring
 figNum = 10006;
 titleString = sprintf('DEMO case: Call to show coloring');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 plotStyle = 'r.-';
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],PlotStyle=plotStyle,FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -202,16 +207,16 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: figNum of -1 skips input checks and plots into the current figure
 figNum = 10007;
 titleString = sprintf('DEMO case: figNum of -1 skips input checks and plots into the current figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4], FigNum=-1);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
 % Plot went into the current figure, which is figNum
 fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
@@ -220,10 +225,31 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 assert(strcmp(get(cellArrayOfPlotHandles{1},'DisplayName'),'Segment zone definition'));
 assert(strcmp(get(cellArrayOfPlotHandles{2},'DisplayName'),'Segment zone direction'));
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: wrong zones are errors with their own ID
+figNum = 20001;
+titleString = sprintf('TEST case: wrong zones are errors with their own ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+wrongZones = {
+    [1 2 3; 4 5 6]; % Three columns
+    [1 2];          % One row
+    [1 2; 3 NaN];   % A NaN
+    ['ab'; 'cd'];   % Not numbers
+    };
+for ith_case = 1:length(wrongZones)
+    errorID = '';
+    try
+        fcn_Laps_plotSegmentZoneDefinition(wrongZones{ith_case});
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:plotSegmentZoneDefinition:badZone'));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

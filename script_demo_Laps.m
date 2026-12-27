@@ -1,4 +1,3 @@
-
 %% Introduction to and Purpose of the Code
 % This is the explanation of the code that can be found by running
 %       script_demo_Laps.m
@@ -9,7 +8,8 @@
 % If you have questions or comments, please contact Sean Brennan at
 % sbrennan@psu.edu
 %
-% IVSG template: main demo v1.2 (2026-11-29)
+% IVSG template: main demo v1.9 (2026-12-23)
+% IVSG template release: v1.10 (2026-12-24)
 %
 % The purpose of the code is to break data into "laps", namely portions of
 % data defined by start and end points, and in some cases, even allowing
@@ -18,279 +18,70 @@
 % the field passes repeatedly over a test area, even in one data set, and
 % thus one must be able to quickly break the code into individual data
 % groups with one grouping, or "lap", per traversal.
+%
+% Running this script installs the libraries, sets the MATLAB path, and
+% opens a menu of demos (the scripts in the DemoScripts folder).
 
 % REVISION HISTORY:
-% 
-% 2022_03_27 by Sean Brennan, sbrennan@psu.edu
-% - Created a demo script of core debug utilities
-% 
-% 2022_04_02 by Sean Brennan, sbrennan@psu.edu
-% - Added sample path creation
-% 
-% 2022_04_04 by Sean Brennan, sbrennan@psu.edu
-% - Added minor edits
-% 
-% 2022_04_10 by Sean Brennan, sbrennan@psu.edu
-% - Added comments, plotting utilities for zone definitions
-% 
-% 2022_05_21 by Sean Brennan, sbrennan@psu.edu
-% - More cleanup
-% 
-% 2022_07_23 by Sean Brennan, sbrennan@psu.edu
-% - Enable index-based look-up
-% 
+%
+% Releases before the one in progress are one line each; their full notes
+% are in Documents/Documentation_Laps_ReleaseNotes.md. The release in
+% progress is written in full below. At release time, CUT its entry (not
+% copy) into that file, and leave one line here in its place.
+%
+% 2022_03_27 to 2022_07_23 by Sean Brennan, sbrennan@psu.edu
+% - Initial development: point and segment zones, excursion zones, indices
+%
 % 2023_02_01 by Sean Brennan, sbrennan@psu.edu
-% - Enable web-based installs
-% 
+% - Web-based installs
+%
 % 2025_04_25 by Sean Brennan, sbrennan@psu.edu
-% - Updated header structure to enable global flagging from main script
-% - Added global flags for setting test conditions and plotting in fcns
-% - Updated DebugTools_v2024_12_18 dependency
-% - Updated PathClass_v2024_03_14 dependency
-% - Updated GetUserInputPath_v2025_04_27 dependency
-% - Added PlotRoad_v2025_04_12 dependency
-% - Updated headers in all functions
-% - Added no-plot and fast-mode tests in all test scripts
-% - Added global test script
-% 
-% 2025_07_02 by Sean Brennan, sbrennan@psu.edu
-% -  Updated PathClass_v2025_07_02 dependency
-% 
+% - Global debug and input-check flags, fast mode
+%
 % 2025_07_04 by Sean Brennan, sbrennan@psu.edu
-% -  Cleaned up plotting and assertion testing throughout
-% (new release)
+% - Paths in place of traversals; plotting and test cleanup (new release)
 %
-% 2025_11_12 by Sean Brennan, sbrennan@psu.edu
-% - Updated installer to use fcn_DebugTools_autoInstallRepos
-% - Updated script_test_all_functions to current release from DebugTools
-% - Cleared out clc / clear all commands in scripts and functions:
-%   % * script_test_fcn_Laps_breakDataIntoLapIndices
-%   % * script_test_fcn_Laps_breakDataIntoLaps
-%   % * script_test_fcn_Laps_findPointZoneStartStopAndMinimum
-%   % * script_test_fcn_Laps_findSegmentZoneStartStop
-% - Fixed missing "warning('backtrace','on');" in several files
-% - Fixed extra "figure(figNum);" that was in Input section of all fcns
-% - Cleaned up README.md a bit including lint, simplification of commands.
-% (new release)
-%
-% 2025_11_13 by Sean Brennan, sbrennan@psu.edu
-% - Updated script_test_all_functions
-% - Updated header flags for clearing path, to do fast checking without
-%   % skipping
-% (new release)
+% 2025_11_12 and 2025_11_13 by Sean Brennan, sbrennan@psu.edu
+% - Installer from DebugTools; header flags (new releases)
 %
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
-% - Updated rev list on files to standard format
-% - Replaced all fig+_num with figNum
-% (new release)
+% - Standard revision lists, figNum naming (new release)
 %
 % 2026_02_10 by Sean Brennan, sbrennan@psu.edu
-% - In script_demo_Laps
-%   % * Added check if repo is ready for release
-%   % * Removed script_test_all_functions
-% (new release)
+% - Release check in the demo script (release BreakDataIntoLaps_v2026_02_11)
 %
 % 2026_11_18 by Sean Brennan, sbrennan@psu.edu
-% - In script_demo_Laps
-%   % * Did a code review in prep for new release to the class (Claude CLI)
-%   % * Updated installer
-% - In script_test_fcn_Laps_breakDataIntoLaps
-%   % * Fixed comments into standard form
-% - In script_test_fcn_Laps_breakDataIntoLaps
-%   % * Fixed comments into standard form
-%   % * Added 3D test case, including data loading function
-% - In fcn_Laps_breakDataIntoLaps
-%   % * Standardized header comments into current convention
-%   % * Below function changes are via Claude CLI:
-%   % * Refactored to call fcn_Laps_breakDataIntoLapIndices and slice the
-%   %   % path by the returned indices, removing ~400 lines of code that
-%   %   % duplicated the zone detection and lap matching logic
-%   % * Fixed crash for N x 3 paths with point zones (zone detection now uses
-%   %   % only the XY columns, while outputs keep all columns)
-%   % * Removed unused INTERNAL_plot_circle
-% - In script_test_fcn_Laps_breakDataIntoLapIndices
-%   % * Fixed comments into standard form
-% - In fcn_Laps_breakDataIntoLapIndices
-%   % * Standardized header comments into current convention
-%   % * Fixed case where no laps are found. Previously, returned empty cell
-%   %   but now returns all indices for the whole path as the entry.
-%   % * Fixed bug where the segment-type excursion branch tests
-%   %   start_zone_start_indices when it should test
-%   %   excursion_zone_start_indices
-% - In script_test_fcn_Laps_findPointZoneStartStopAndMinimum
-%   % * Standardized header comments into current convention
-% - In fcn_Laps_findPointZoneStartStopAndMinimum
-%   % * Standardized header comments into current convention
-%   % * Fixed issue where the input check (line 182) accepts 3 columns, but
-%   %   % lines 233 and 323 assume 2. The header says 3D "is not yet supported",
-%   %   % so the input check should reject 3 columns with a clear message rather
-%   %   % than fail later with a cryptic one. This is now checked at input.
-% - In script_test_fcn_Laps_findSegmentZoneStartStop
-%   % * Standardized header comments into current convention
-% - In fcn_Laps_findSegmentZoneStartStop
-%   % * Standardized header comments into current convention
-%   % * Fixed issue where INTERNAL_print_results(distance, location, ...).
-%   %   % That function was commented out (lines 392–439), and location was
-%   %   % thrown away with ~ on line 198. So anyone who sets
-%   %   % MATLABFLAG_LAPS_FLAG_DO_DEBUG=1 gets an error. This is now fixed.
-%   % * Fixed line 250: had three %d but only two arguments, so the newline
-%   %   % was dropped.
-% - In script_test_fcn_Laps_plotZoneDefinition
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-%   % * Test case 10002 titled "defaults to last figure", but its 
-%   %   % assertion actually checks that a new figure opened, 
-%   %   % so the test is incorrect. This is fixed.
-%   % * Added tests of cellArrayOfPlotHandles
-% - In fcn_Laps_plotZoneDefinition
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-%   % * Fixed issue where plotSegmentZoneDefinition called without a figNum
-%   %   % opens an empty figure and draws nothing. flag_do_plots defaults
-%   %   % to 0 (line 141), while plotPointZoneDefinition defaults to 1. 
-%   %   % If the caller asks for the output, it also errors because cellArrayOfPlotHandles
-%   %   % is never assigned. This is now fixed.
-%   % * Fixed bug where, if figNum is empty, does not plot.
-%   % * Changed output handles to cell array of rows
-%   % * Initialize a default output
-% - In script_test_fcn_Laps_plotPointZoneDefinition
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-%   % * Added tests for the plot handle cell array outputs
-% - In fcn_Laps_plotPointZoneDefinition
-%   % * Fixed errors in comments
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-%   % * Fixed issue where plotSegmentZoneDefinition called without a figNum
-%   %   % opens an empty figure and draws nothing. flag_do_plots defaults
-%   %   % to 0 (line 141), while plotPointZoneDefinition defaults to 1. 
-%   %   % If the caller asks for the output, it also errors because cellArrayOfPlotHandles
-%   %   % is never assigned. This is now fixed.
-%   % * Fixed bug where, if figNum is empty, does not plot.
-%   % * Changed output handles to cell array of rows
-%   % * Initialize a default output
-% - In script_test_fcn_Laps_plotSegmentZoneDefinition
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-%   % * Added tests for the plot handle cell array outputs
-% - In fcn_Laps_plotSegmentZoneDefinition
-%   % * Fixed errors in comments
-%   % * Moved variables away from underscore convention
-%   % * Standardized header comments into current convention
-% - In script_test_fcn_Laps_plotLapsXY
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-%   % * Added tests for the plot handle cell array outputs
-% - In fcn_Laps_plotLapsXY
-%   % * Fixed errors in comments
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-%   % * Fixed bug where, if figNum is empty, does not plot in current
-%   %   % figure
-%   % * Changed output handles to cell array of rows
-%   % * Initialize a default output
-% - In script_test_fcn_Laps_checkZoneType
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-%   % * Added tests for the plot handle cell array outputs
-% - In fcn_Laps_checkZoneType
-%   % * Standardized header comments into current convention
-%   % * Variable renaming to avoid underscores
-% - In script_demo_Laps
-%   % * Fixed point-zone demos that passed 1x3 zone centers (the third
-%   %   % value was a leftover radius); these now fail the 2-column check
-%   %   % in fcn_Laps_findPointZoneStartStopAndMinimum
-% - In fcn_Laps_plotLapsXY, fcn_Laps_plotPointZoneDefinition,
-%   % fcn_Laps_plotSegmentZoneDefinition, fcn_Laps_plotZoneDefinition
-%   % * All four now plot into the current figure when figNum is empty
-%   %   % or omitted, and when figNum is -1 (input checks skipped)
-%   % * Lines carry DisplayName labels; helper markers are hidden from
-%   %   % legends
-% - In fcn_Laps_plotLapsXY
-%   % * Fixed error with 1 x N (row) cell array inputs
-%   % * Returns one handle per input cell, including empty cells
-% - In fcn_Laps_breakDataIntoLaps
-%   % * Fixed legend showing "data1, data2, ..." entries
-% - In the script_test_fcn_Laps_plot* and breakDataIntoLaps tests
-%   % * Tightened handle assertions; added no-figNum, -1, row-cell,
-%   %   % legend, and true 3D (N x 3) test cases
-% - In all fcn_Laps_ functions (pilot for the other repos)
-%   % * Changed optional inputs from positional arguments to Name=Value
-%   %   % pairs, declared in a bare arguments block that only names the
-%   %   % inputs and sets defaults. Input checks stay in the gated section
-%   %   % and are skipped with FigNum=-1 or with the
-%   %   % MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
-%   % * Clean break: positional optional inputs no longer work. Option
-%   %   % names are EndZone, ExcursionZone, MinPointsInZone, PlotStyle,
-%   %   % and FigNum. MATLAB accepts partial and lower-case option names;
-%   %   % write full names by convention
-%   % * Fixed the point zone format in the comments ([radius num_points X Y])
-%   % * Fixed 2025_04_25 date typo in this revision history
-% - In README.md
-%   % * Dependencies are installed from GitHub, not included in the repo
-%   % * Corrected zone formats, lap boundaries, input types, and MATLAB
-%   %   % version; fixed table of contents, links, and image paths
-%   % * Added release notes
-% - In script_demo_Laps and all test scripts
-%   % * Converted all calls to the Name=Value style
-%   % * Speed comparisons also time checks turned off by environment
-%   %   % variable
-%
-% 2026_11_29 by Sean Brennan, sbrennan@psu.edu
-% - In script_demo_Laps
-%   % * Moved to IVSG template v1.1: settings this repo changes are in
-%   %   % the "EDIT HERE" sections near the top; the install code is the
-%   %   % verbatim "IVSG BOOTSTRAP" block at the end of this file
-%   % * Expected MATLAB release (2025b) is now a setting; any other
-%   %   % release, including 2025a, gets a warning
-% - In fcn_Laps_breakDataIntoLaps
-%   % * Renamed internal functions to the fcn_INTERNAL_ prefix
-% - Removed the Releases folder (2023 zip files). Releases are installed
-%   % from GitHub only, so old code cannot bypass version control
-% - .gitignore: added LargeData/ and Office lock files
-% - Bootstrap v1.2 (from the template): ProjectFolders is the only list
-%   % of folders put on the path; no change for this repo
+% - Bug fixes from a code review (release BreakDataIntoLaps_2025_11_18)
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_demo_Laps
-%   % * No longer installs GetUserInputPath and PlotRoad, and no longer
-%   %   % sets PlotRoad's flags: nothing in this repo calls them
-%   % * Comments give the unit of every length. The library itself works
-%   %   % in any one unit
-% - In fcn_Laps_checkZoneType, fcn_Laps_findPointZoneStartStopAndMinimum
-%   % * Fixed bug where a point zone with a radius of 0, or with 0 points,
-%   %   % was accepted. Both now give an error
-% - In fcn_Laps_plotLapsXY
-%   % * Axis labels no longer say meters
-% - In fcn_Laps_breakDataIntoLapIndices, fcn_Laps_breakDataIntoLaps,
-%   % fcn_Laps_findSegmentZoneStartStop
-%   % * Headers state the units and the lap boundaries of point zones
-% - In five test scripts
-%   % * Wrong inputs and 3D zones are now tested; before, these cases were
-%   %   % listed under Fail conditions and never ran
-% (new release)
-
+% - Name=Value inputs, demos as panels, template v1.10 (release
+%   % BreakDataIntoLaps_2026_12_27)
 
 % TO-DO:
-% - 2025_11_12 by Sean Brennan, sbrennan@psu.edu
-%   % * Main code runs, but could use some better outputs to workspace via
-%   %   % fprintf.
-%   % * Not the greatest money plot outputs in main script - these could
-%   %   % be more clear.
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu
+% - (fill in items here)
 
 
 %% Make sure we are running out of root directory
-st = dbstack; 
+st = dbstack;
 thisFile = which(st(1).file);
 [filepath,~,~] = fileparts(thisFile);
+repoSettings.StartFolder = pwd; % where MATLAB was, before the cd: the bootstrap says so if it differs
 cd(filepath);
+
 
 %% Settings for this repo (EDIT HERE)
 % Everything a repo changes is in this section. The bootstrap block at the
 % end of this file reads these settings; it must not be edited.
 
 % Short name of this repo, as used in function names (fcn_Laps_...)
-% and in its environment flags (MATLABFLAG_LAPS_...)
+% and in its environment flags (MATLABFLAG_LAPS_...). The bootstrap
+% sets the two flags every function reads,
+% MATLABFLAG_LAPS_FLAG_CHECK_INPUTS and
+% MATLABFLAG_LAPS_FLAG_DO_DEBUG, from this name. (They are spelled
+% out here because fcn_DebugTools_testRepoForRelease looks for them as
+% text.)
 repoSettings.RepoShortName = 'Laps';
 
 % The MATLAB release this code is tested on. Users on another release are
@@ -298,29 +89,20 @@ repoSettings.RepoShortName = 'Laps';
 repoSettings.ExpectedRelease = '2025b';
 
 % Folders of this repo to add to the MATLAB path
-repoSettings.ProjectFolders = {'Functions','Data'};
+repoSettings.ProjectFolders = {'Functions','Data','DemoScripts'};
 
 % Class repos only: set to true to create the Submissions and StudentWork
 % folders. Folders go on the path only if listed in ProjectFolders above
 % (for example 'Assignments' or 'Submissions')
 repoSettings.FlagClassRepo = false;
 
-% Dependencies: the GitHub repos this repo needs. DebugTools is always
-% installed first, even if not listed. Each dependency takes five lines.
-repoSettings.DependencyURLs = {};
-repoSettings.DependencySubfolders = {};
-repoSettings.DependencyInstallRootNames = {};
-repoSettings.DependencySubdependencyRootNames = {};
-
-ithRepo = length(repoSettings.DependencyURLs) + 1;
-repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
-repoSettings.DependencySubfolders{ithRepo} = {'Functions','Data'};
-repoSettings.DependencyInstallRootNames{ithRepo} = 'PathClass';
-repoSettings.DependencySubdependencyRootNames{ithRepo} = {'DebugTools','GPSClass'};
+% Dependencies: the GitHub repos this repo needs are listed in the file
+% dependencies.json at the repo root, not here (see README.md,
+% "Dependencies", for its format).
 
 
 %% Settings for installed libraries (EDIT HERE)
-% None are needed: Laps uses DebugTools and PathClass with their defaults.
+% None are needed: Laps uses PathClass with its defaults.
 
 
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%
@@ -353,8 +135,13 @@ end
 
 
 %% Check if repo is ready for release
-% Slow: runs every test script in the repo. Use before a release only.
+% Slow: runs every test script in the repo. Use before a release only. It
+% needs DebugTools, which a repo with an empty dependency list does not
+% install: it is installed here first, only for this check.
 if 1==0
+	if ~exist('fcn_DebugTools_testRepoForRelease','file')
+		fcn_INTERNAL_installLibraries({}, {});
+	end
 	figNum = 999999;
 	repoShortName = ['_' repoSettings.RepoShortName '_'];
 	fcn_DebugTools_testRepoForRelease(repoShortName, (figNum));
@@ -376,285 +163,55 @@ end
 
 disp('Welcome to the demo code for the Laps library!')
 
-%% Using Zone Definitions to Define Start, End, and Excursion Locations
-% To define the start, end, and excursion locations for data, the data must
-% pass through or nearby a geolocation which is hereafter called a "zone
-% definition". There are two types of zone definitions used in this code:
-%%
-%
-% * Point methods of zone definitions - this is when a start, stop, or
-% excursion is defined by "passing by" a point. For example, if a journey
-% is said to start at someone's house and go to someone's office, then the
-% location of the house and office define the start and end of the journey.
-% The specification is given as a 1x4 row in the form
-% [radius num_points X Y], where X,Y is the center of the zone. The zone is
-% activated when the path passes within the radius with at least
-% num_points consecutive points inside it. A lap starts at the first point
-% inside a start zone, and ends at the last point inside an end zone.
-% * Line segment methods of zone definitions - this when a start, stop, or
-% excursion condition is defined by a path passing through a line segment.
-% The line segment is given by the X,Y coordinates of the start and stop of
-% the line segment, in the form [Xstart Ystart; Xend Yend], thus producing
-% a 2x2 matrix. An example of a line segment definition is the start line
-% and finish line of a race.
-%
-% Units: the path can be in any flat X-Y frame and any one unit of length,
-% as long as the zones use the same frame and unit. This demo uses meters.
-%
-% To illustrate both definitions, we first create some data to plot, with
-% points every 0.1 meters:
+%% The demo menu
+% A menu, in its own figure, of the demos in the DemoScripts folder
+% (fcn_Laps_demoMenu, in Functions): click a demo, or type its
+% number. Each says about how long it takes. Each demo is one script that
+% plays its work as panels in one figure, named with the demo's number
+% (rules: Documents/Documentation_Templates_DemoScripts.md in the repo
+% Errata_MATLAB_Templates). The menu runs it in the base workspace, so its
+% results are there afterward, then prints the one line that runs it
+% outside the menu, so it can be copied.
+% Enter runs the next demo not yet shown; "Play all" runs every demo not
+% yet shown; "Start over" clears the "shown" marks; "Close" (or q) closes
+% the menu. The menu remembers which demos were shown in
+% Data/answersSoFar_Laps_demo.mat (git-ignored). It needs a person,
+% so it is skipped when MATLAB was started with -batch, unless a test
+% gives it answers in advance (see below).
 
-full_steps = (-1:0.1:1)';
-zero_full_steps = 0*full_steps; %#ok<NASGU>
-ones_full_steps = ones(length(full_steps(:,1)),1);
-half_steps = (-1:0.1:0)';
-zero_half_steps = 0*half_steps;
-ones_half_steps = ones(length(half_steps(:,1)),1); %#ok<PREALL>
+% EDIT HERE: false skips the menu (for example, to only install)
+flagShowDemoMenu = true;
 
-path_examples = cell(2,1);
-path_examples{1} = [-1*ones_full_steps full_steps];
-path_examples{2} = [1*ones_full_steps full_steps];
+% EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
+% its title, and about how long it takes. This is the only list of demos.
+demoList = {
+	'script_demo_Laps_breakIntoLaps', 'Break a recorded path into laps',                 'about 20 s';
+	'script_demo_Laps_zoneTypes',     'The two kinds of zones: a circle and a line',     'about 15 s';
+	'script_demo_Laps_pointZone',     'How many points a point zone needs',              'about 20 s';
+	'script_demo_Laps_segmentZone',   'A line counts only when crossed the right way',   'about 20 s';
+	'script_demo_Laps_excursionZone', 'An excursion zone keeps a lap from ending too soon', 'about 15 s';
+	'script_demo_Laps_sampleLaps',    'Nine sample paths to try the library on',         'about 25 s';
+	};
 
-% Each of the path_example matrices above can be plotted easily using the
-% "plotLapsXY" subfunction
-
-% Plot the results via fcn_Laps_plotLapsXY
-figNum = 222;
-fcn_Laps_plotLapsXY(path_examples,FigNum=figNum);
-
-%%
-% Now, use a zone plotting tool to show the point and line-segment types of
-% zone definitions. The point definition is shown in green, and the segment
-% definition is shown in blue. The segment definition includes an arrow
-% that points in the direction of an allowable crossing.
-
-figNum = 444;
-
-zone_center = [0.8 0]; % X and Y of the center, in meters
-zone_radius = 2; % Radius in meters
-num_points = 3; % Consecutive points needed inside the zone
-point_zone_definition = [zone_radius num_points zone_center];
-fcn_Laps_plotPointZoneDefinition(point_zone_definition,PlotStyle='g',FigNum=figNum);
-
-segment_zone_definition = [0.8 0; 1.2 0]; % [Xstart Ystart; Xend Yend] in meters
-fcn_Laps_plotSegmentZoneDefinition(segment_zone_definition,PlotStyle='b',FigNum=figNum);
-
-
-%%
-% Show we can get the same plot now via a combined function
-
-figNum = 4443;
-fcn_Laps_plotZoneDefinition(point_zone_definition,PlotStyle='g',FigNum=figNum);
-fcn_Laps_plotZoneDefinition(segment_zone_definition,PlotStyle='b',FigNum=figNum);
-
-%% Point zone evaluations
-% The function, fcn_Laps_findPointZoneStartStopAndMinimum, uses a point
-% zone evaluation to determine portions of a segment that are within a
-% point zone definition. For example, if the path does not cross into the
-% zone, nothing is returned:
-figNum = 1;
-
-query_path = ...
-    [full_steps 0.4*ones_full_steps];
-
-zone_center = [0 0]; % Located at [0,0] meters
-zone_radius = 0.2; % with radius 0.2 meters
-[zone_start_indices, zone_end_indices, zone_min_indices] = ...
-    fcn_Laps_findPointZoneStartStopAndMinimum(...
-        query_path,...
-        zone_center,...
-        zone_radius,...
-        FigNum=figNum);
-
-assert(isempty(zone_start_indices));
-assert(isempty(zone_end_indices));
-assert(isempty(zone_min_indices));
-
-%%
-% And, the default is that three points must be within the zone. So, if a
-% path only crosses one or two points, then nothing is returned.
-
-figNum = 2;
-
-query_path = ...
-    [full_steps 0.2*ones_full_steps];
-
-zone_center = [0 0]; % Located at [0,0] meters
-zone_radius = 0.2; % with radius 0.2 meters
-[zone_start_indices, zone_end_indices, zone_min_indices] = ...
-    fcn_Laps_findPointZoneStartStopAndMinimum(...
-        query_path,...
-        zone_center,...
-        zone_radius,...
-        FigNum=figNum);
-
-assert(isempty(zone_start_indices));
-assert(isempty(zone_end_indices));
-assert(isempty(zone_min_indices));
-
-
-% Show that 2 points still doesn't work
-query_path = ...
-    [full_steps 0.2*ones_full_steps];
-
-zone_center = [0.05 0]; % Located at [0.05,0] meters
-zone_radius = 0.23; % with radius 0.23 meters
-[zone_start_indices, zone_end_indices, zone_min_indices] = ...
-    fcn_Laps_findPointZoneStartStopAndMinimum(...
-        query_path,...
-        zone_center,...
-        zone_radius,...
-        FigNum=figNum);
-
-assert(isempty(zone_start_indices));
-assert(isempty(zone_end_indices));
-assert(isempty(zone_min_indices));
-
-
-%%
-% But, if a path crosses the zone with at least three points, then the
-% indices of the start, end, and minimum of the path are returned.
-figNum = 3;
-
-query_path = ...
-    [half_steps zero_half_steps];
-
-zone_center = [-0.02 0]; % Located at [-0.02,0] meters
-zone_radius = 0.2; % with radius 0.2 meters
-[zone_start_indices, zone_end_indices, zone_min_indices] = ...
-    fcn_Laps_findPointZoneStartStopAndMinimum(...
-        query_path,...
-        zone_center,...
-        zone_radius,...
-        FigNum=figNum);
-
-assert(isequal(zone_start_indices,9));
-assert(isequal(zone_end_indices,11));
-assert(isequal(zone_min_indices,11));
-
-%%
-% If there are multiple crossings of the zone, then indices of the
-% start/stop/minimum are returned for each crossing:
-full_steps = (-1:0.1:1)';
-zero_full_steps = 0*full_steps;
-ones_full_steps = ones(length(full_steps(:,1)),1);
-half_steps = (-1:0.1:0)';
-zero_half_steps = 0*half_steps;
-ones_half_steps = ones(length(half_steps(:,1)),1);
-
-minimum_number_of_indices_in_zone = 3;
-figNum = 5;
-
-
-query_path = ...
-    [full_steps 0*ones_full_steps; -full_steps 0.1*ones_full_steps; full_steps 0.2*ones_full_steps ];
-
-zone_center = [0.05 0]; % Located at [0.05,0] meters
-zone_radius = 0.23; % with radius 0.23 meters
-[zone_start_indices, zone_end_indices, zone_min_indices] = ...
-    fcn_Laps_findPointZoneStartStopAndMinimum(...
-        query_path,...
-        zone_center,...
-        zone_radius,...
-        MinPointsInZone=minimum_number_of_indices_in_zone,...
-        FigNum=figNum);
-
-assert(isequal(zone_start_indices,[10; 30]));
-assert(isequal(zone_end_indices,  [13; 33]));
-assert(isequal(zone_min_indices,  [12; 31]));
-
-
-%% Create sample paths
-% To illustrate the functionality of this library, we call the library
-% function fillPathViaUserInputs which fills in an array of "path" types.
-% Load some test data and plot it in figure 1
-
-% Call the function to fill in an array of "path" type
-laps_array = fcn_Laps_fillSampleLaps;
-
-
-% Plot all the laps one at a time
-figNum = 22323;
-for ith_example = 1:length(laps_array)
-    single_lap = laps_array{ith_example};
-    fcn_Laps_plotLapsXY({single_lap},FigNum=figNum);
+if flagShowDemoMenu
+	% Under matlab -batch no one can click, so the menu is skipped, unless
+	% a test has given the answers in MATLABFLAG_LAPS_DEMO_MENU_RESPONSES
+	% (for example '3|q': run demo 3, then close; '' between two bars is
+	% Enter). Answers given that way never read or write the memory file,
+	% so a test leaves a person's marks as they were.
+	menuResponses = getenv('MATLABFLAG_LAPS_DEMO_MENU_RESPONSES');
+	if batchStartupOptionUsed && isempty(menuResponses)
+		fprintf(1,'The demo menu is skipped: MATLAB was started with -batch, so no one can answer it.\n');
+	else
+		if isempty(menuResponses)
+			menuMemoryFile = fullfile(filepath, 'Data', 'answersSoFar_Laps_demo.mat');
+		else
+			menuMemoryFile = '';
+		end
+		fcn_Laps_demoMenu(demoList, MenuTitle=sprintf('%s demos', repoSettings.RepoShortName), ...
+			MemoryFile=menuMemoryFile, Responses=menuResponses);
+	end
 end
-
-% Plot all the laps at once
-figNum = 22324;
-fcn_Laps_plotLapsXY(laps_array,FigNum=figNum);
-
-%% Show fcn_Laps_plotZoneDefinition.m
-% Plots the zone, allowing user-defined colors. For example, the figure
-% below shows a radial zone for the start, and a line segment for the end.
-start_definition = [10 3 0 0]; % Radius 10 meters, 3 points must pass near [0 0] meters
-fcn_Laps_plotZoneDefinition(start_definition,PlotStyle='g',FigNum=figNum);
-
-end_definition = [40 -40; 80 -40]; % must cross a line segment starting at [40 -40] meters, ending at [80 -40] meters
-fcn_Laps_plotZoneDefinition(end_definition,PlotStyle='r',FigNum=figNum);
-
-%% Call the fcn_Laps_breakDataIntoLaps function, plot in figure 2
-% Test of fcn_Laps_breakDataIntoLaps.m : This is the core function for this
-% repo that breaks data into laps. Note: for radial zone definitions, the
-% image illustrates how a lap starts at the first point within a start
-% zone, and ends at the last point before exiting the end zone.
-start_definition = [10 3 0 0]; % Radius 10 meters, 3 points must pass near [0 0] meters
-end_definition = [30 3 0 -60]; % Radius 30 meters, 3 points must pass near [0,-60] meters
-
-excursion_definition = []; % empty
-figNum = 2;
-lap_traversals = fcn_Laps_breakDataIntoLaps(...
-    laps_array{1},...
-    start_definition,...
-    EndZone=end_definition,...
-    ExcursionZone=excursion_definition,...
-    FigNum=figNum);
-
-% Do we get 3 laps?
-assert(isequal(3,length(lap_traversals)));
-
-
-%% Show the use of segment definition
-figNum = 10004;
-titleString = sprintf('DEMO case: Show the use of segment definition');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
-
-dataSetNumber = 9;
-
-% Load some test data by calling the function to fill in an array of "path" type
-laps_array = fcn_Laps_fillSampleLaps(FigNum=-1);
-
-% Use the last data
-tempXYdata = laps_array{dataSetNumber};
-
-start_definition = [10 0; -10 0]; % start at [10 0] meters, end at [-10 0] meters
-end_definition = [30 3 0 -60]; % Radius 30 meters, 3 points must pass near [0,-60] meters
-excursion_definition = []; % empty
-
-[lap_cellArrayOfPaths, entry_traversal, exit_traversal] = fcn_Laps_breakDataIntoLaps(...
-    tempXYdata,...
-    start_definition,...
-    EndZone=end_definition,...
-    ExcursionZone=excursion_definition,...
-    FigNum=figNum);
-
-
-% Check variable types
-assert(iscell(lap_cellArrayOfPaths));
-assert(isnumeric(entry_traversal));
-assert(isnumeric(exit_traversal));
-
-% Check variable sizes
-Nlaps = 3;
-assert(isequal(Nlaps,length(lap_cellArrayOfPaths))); 
-
-assert(isequal(86,length(lap_cellArrayOfPaths{1}(:,1))));
-assert(isequal(97,length(lap_cellArrayOfPaths{2}(:,1))));
-assert(isequal(78,length(lap_cellArrayOfPaths{3}(:,1))));
-
-% Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
 
 
 %% Functions follow
@@ -669,7 +226,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-%% IVSG BOOTSTRAP v1.2 (2026-11-29) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:
 % everything a repo changes is in "Settings for this repo (EDIT HERE)" at
 % the top of this file. A newer version of this block is copied over the
@@ -683,8 +240,9 @@ clear global flag* FLAG*
 clear flag*
 clear path
 
-% Clear out any path directories under Utilities
-path_dirs = regexp(path,'[;]','split');
+% Clear out any path directories under Utilities. pathsep is ';' on
+% Windows and ':' on Mac and Linux
+path_dirs = regexp(path,pathsep,'split');
 utilities_dir = fullfile(pwd,filesep,'Utilities');
 for ith_dir = 1:length(path_dirs)
     utility_flag = strfind(path_dirs{ith_dir},utilities_dir);
@@ -704,36 +262,57 @@ end
 end % Ends fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 
 %% function fcn_INTERNAL_checkForPriorDebugInstall
-function [flag_previousInstallFound, func_handle_addSubdirectoriesToPath, func_handle_autoInstallRepos, func_handle_isThisComputerOnline] = fcn_INTERNAL_checkForPriorDebugInstall
+function [flag_previousInstallFound, func_handle_autoInstallRepos] = fcn_INTERNAL_checkForPriorDebugInstall
 
 % Initialize default outputs
 flag_previousInstallFound = false;
-func_handle_addSubdirectoriesToPath = [];
 func_handle_autoInstallRepos  = [];
-func_handle_isThisComputerOnline  = [];
 
-% Navigate to the Utilities directory
+% Look in the Utilities folder for installed DebugTools releases: folders
+% only, named DebugTools_<date>, such as DebugTools_2026_12_05
 utilitiesFolderSearch = fullfile(pwd,'Utilities');
 if exist(utilitiesFolderSearch,'dir')
-	dirCommand = fullfile(utilitiesFolderSearch,'DebugTools*.');
-	debugsInstalled = dir(dirCommand);
+	listing = dir(fullfile(utilitiesFolderSearch,'DebugTools_*'));
+	listing = listing([listing.isdir]);
 
 	% Were any DebugTools installs found?
-	if ~isempty(debugsInstalled)
-		flag_previousInstallFound = true; % Mark flag that it was found
-		mostRecentDebugInstall = fullfile(debugsInstalled(end).folder,debugsInstalled(end).name,'Functions');
+	if ~isempty(listing)
+		% Pick the newest by the date in the folder name, not by
+		% alphabetical order: an old DebugTools_v2023_01_18 sorts after
+		% DebugTools_2026_12_05. A letter after the date (2026_12_04b)
+		% counts as newer than the date alone.
+		folderNames = {listing.name};
+		sortKeys = cell(size(folderNames));
+		for ith_name = 1:length(folderNames)
+			dateParts = regexp(folderNames{ith_name}, '(\d{4})[_.](\d{2})[_.](\d{2})([a-z]?)', 'tokens', 'once');
+			if isempty(dateParts)
+				sortKeys{ith_name} = '';
+			else
+				sortKeys{ith_name} = cat(2, dateParts{:});
+			end
+		end
+		[~, sortOrder] = sort(sortKeys);
 
-		currentFolder = pwd; % Save the current folder
+		% Use the newest release that holds the installer. An old one (such
+		% as a DebugTools_v2023_... folder left by the 2023 zip installer)
+		% may not have it; if none has it, Installer/ is used instead.
+		for ith_folder = flip(sortOrder)
+			mostRecentDebugInstall = fullfile(utilitiesFolderSearch, folderNames{ith_folder}, 'Functions');
+			if exist(fullfile(mostRecentDebugInstall,'fcn_DebugTools_autoInstallRepos.m'),'file')
+				flag_previousInstallFound = true; % Mark flag that it was found
 
-		cd(mostRecentDebugInstall); % Move into the utilities folder
+				currentFolder = pwd; % Save the current folder
 
-		% Create a function handles
-		func_handle_addSubdirectoriesToPath = @fcn_DebugTools_addSubdirectoriesToPath;
-		func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos;
-		func_handle_isThisComputerOnline = @fcn_DebugTools_isThisComputerOnline;
+				cd(mostRecentDebugInstall); % Move into the utilities folder
 
-		% Return to the root directory
-		cd(currentFolder);
+				% Create the function handle
+				func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos;
+
+				% Return to the root directory
+				cd(currentFolder);
+				break;
+			end
+		end
 	end
 end
 end % Ends fcn_INTERNAL_checkForPriorDebugInstall
@@ -758,98 +337,38 @@ end % fcn_INTERNAL_checkForAutoinstall
 %% fcn_INTERNAL_setupWorkspace
 function fcn_INTERNAL_setupWorkspace(repoSettings)
 
+%% Check the repo's folder first
+% Before the install, so that a folder the installer cannot work in gets a
+% clear message, not an error from inside the installer. First, which folder
+% this is, and whether a cloud service is syncing it (warnings only: they
+% never stop or wait)
+if isfield(repoSettings,'StartFolder')
+	startFolder = repoSettings.StartFolder;
+else
+	startFolder = pwd; % a demo script older than main demo v1.8 does not record it
+end
+fcn_INTERNAL_checkRepoLocation(pwd, startFolder);
+fcn_INTERNAL_checkWorkingPath(pwd);
+
 %% Install dependencies
-% The repos to install are listed in repoSettings (see "Settings for this
-% repo (EDIT HERE)" at the top of the demo script). Note that DebugTools
-% is always installed automatically, first, even if not listed.
-dependencyURLs = repoSettings.DependencyURLs;
-dependencySubfolders = repoSettings.DependencySubfolders;
-dependencyInstallRootName = repoSettings.DependencyInstallRootNames;
-dependencySubdependencyRootNames = repoSettings.DependencySubdependencyRootNames;
-
-% Collect all the dependencies together in one list, and print them
-directDependencies = {};
-indirectDependencies = {};
-for jth_repo = 1:length(dependencyURLs)
-	directDependencies = unique([directDependencies; dependencyInstallRootName{jth_repo}], 'stable');
-	indirectDependencies = unique([indirectDependencies; dependencySubdependencyRootNames{jth_repo}(:)], 'stable');
-end
-indirectDependencies = unique([indirectDependencies; directDependencies]);
-
-fprintf(1,'This %s repo has the following direct dependencies:\n',repoSettings.RepoShortName);
-if isempty(directDependencies)
-	fprintf(1,'\t(none besides DebugTools)\n');
+% The repos this repo needs are listed in dependencies.json at its root.
+% Only direct dependencies are listed there: each library lists its own,
+% and the installer installs those too. When the list is not empty, the
+% installer installs DebugTools first, then the list. When the list is
+% empty ([]), nothing is installed at all, and the repo runs on its own
+% folders and MATLAB (bootstrap v1.6). So a repo whose own code calls
+% DebugTools functions lists DebugTools like any other library, or better,
+% replaces those calls with MATLAB's own functions (bootstrap v1.8).
+[dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(fullfile(pwd,'dependencies.json'));
+if isempty(dependencyNames)
+	fprintf(1,'This %s repo needs no libraries (dependencies.json is empty): nothing to install.\n', repoSettings.RepoShortName);
 else
-	fprintf(1,'\t%s\n', directDependencies{:});
-end
-fprintf(1,'This %s repo has the following indirect dependencies:\n',repoSettings.RepoShortName);
-if isempty(indirectDependencies)
-	fprintf(1,'\t(none besides DebugTools)\n');
-else
-	fprintf(1,'\t%s\n', indirectDependencies{:});
-end
-
-% Check if prior installs exist
-[flag_previousDebugFound, func_handle_addSubdirectoriesToPath, func_handle_autoInstallReposDebug, func_handle_isThisComputerOnline] = fcn_INTERNAL_checkForPriorDebugInstall;
-[flag_previousAutoinstallFound, func_handle_autoInstallReposAutoinstall] = fcn_INTERNAL_checkForAutoinstall;
-
-if ~flag_previousDebugFound && ~flag_previousAutoinstallFound
-	error('Installers are missing. Irrecoverable error!');
-else
-	% Decide which autoInstaller to use, defaulting to the most recent
-	% one
-	if flag_previousDebugFound
-		func_handle_autoInstallRepos = func_handle_autoInstallReposDebug;
-	else
-		func_handle_autoInstallRepos = func_handle_autoInstallReposAutoinstall;
-	end
-end
-
-% Check if online?
-if flag_previousDebugFound
-	flag_isOnline = func_handle_isThisComputerOnline();
-else
-	flag_isOnline = true; % Default to assuming online
-end
-
-% If computer is offline, install folders manually
-if ~flag_isOnline
-	fprintf(1,'This computer appears to be offline. The code will be run with libraries that are already installed. However, any updates to these libraries including bug fixes may be missed. Use code with caution.\n');
-	fprintf(1,'Press any key to continue.\n');
-	% pause;
-
-	if ~flag_previousDebugFound
-		error('Computer appears offline and no prior installs found of debug folders. A prior install of this folder is needed to proceed. Quitting.');
-	end
-	pathToSearch = fullfile(pwd,'Utilities');
-	subfolders = dir(pathToSearch);
-	subfolders = subfolders([subfolders.isdir]);
-	namedSubfolders = subfolders(~ismember({subfolders.name},{'.','..'}));
-	existingFolderNameList = {namedSubfolders.name}';
-
-	dependencyInstallRootName = [{'DebugTools'},dependencyInstallRootName(:)']';
-	dependencySubfolders      = [{{'Functions','Data'}},dependencySubfolders(:)']';
-	% Add each locally available dependency to the MATLAB path
-	for ith_repo = 1:length(dependencyInstallRootName)
-		thisRootName = dependencyInstallRootName{ith_repo};
-
-		if ~any(contains(existingFolderNameList,thisRootName))
-			error('A required dependency, named %s, was not found among the packages already installed in the Utilities folder. A prior install of this folder is needed to proceed. Quitting.',thisRootName);
-		else
-			folderIndexToAdd = find(contains(existingFolderNameList,thisRootName),1);
-		end
-
-		fprintf(1,'\tAdding already installed library to the path: %s\n',namedSubfolders(folderIndexToAdd).name);
-		thisFolderRoot = fullfile(namedSubfolders(folderIndexToAdd).folder,namedSubfolders(folderIndexToAdd).name);
-		func_handle_addSubdirectoriesToPath(thisFolderRoot,dependencySubfolders{ith_repo});
-	end
-
-else
-	% Clear prior global variable flags
-	clear global FLAG_*
-
-	% Call the function to do the install
-	func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
+	% DebugTools is named first, and only once if it is listed too. It is
+	% known by its URL, as in the installer
+	flagIsDebugTools = contains(dependencyURLs, 'DebugTools', 'IgnoreCase', true);
+	fprintf(1,'This %s repo needs (dependencies.json): %s\n', repoSettings.RepoShortName, ...
+		strjoin([{'DebugTools'}, dependencyNames(~flagIsDebugTools)], ', '));
+	fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders);
 end
 
 %% Class repos only: create the Submissions and StudentWork folders
@@ -871,7 +390,35 @@ for ith_folder = 1:length(this_project_folders)
 	thisFolder = this_project_folders{ith_folder};
 	fprintf(1,'\t\tAdding subfolder: %s\n',thisFolder);
 end
-fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
+if exist('fcn_DebugTools_addSubdirectoriesToPath','file')
+	fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
+else
+	% No DebugTools (an empty dependency list): MATLAB's own addpath, each
+	% folder with its subfolders
+	for ith_folder = 1:length(this_project_folders)
+		thisFolder = fullfile(pwd, this_project_folders{ith_folder});
+		if exist(thisFolder,'dir')
+			addpath(genpath(thisFolder));
+		end
+	end
+end
+
+% Take off the path any folders that could hide this repo's functions
+% (other repos' library copies, older releases, same-named functions).
+% This session only: restarting MATLAB gives back the usual path. The
+% check keeps this working with a DebugTools older than the function.
+% Report="oneLine" has DebugTools say in one line what it took off. An
+% offline computer may still have a DebugTools older than 2026_12_12,
+% which stops with an error on Report before doing anything: then the call
+% is made without it. Any other error simply happens again in that call.
+% With no DebugTools (an empty dependency list) this step is skipped.
+if exist('fcn_DebugTools_cleanPath','file')
+	try
+		fcn_DebugTools_cleanPath(RepoRoot=pwd, Report="oneLine");
+	catch
+		fcn_DebugTools_cleanPath(RepoRoot=pwd);
+	end
+end
 
 
 %% Set environment flags for input checking in this library
@@ -895,35 +442,196 @@ if ~strcmpi(thisVersion,expectedRelease)
 	warning("off","backtrace");
 	if thisVersionYear<expectedYear
 		warning('Expected MATLAB release %s, but found older release %s instead.',expectedRelease,thisVersion);
-		fcn_DebugTools_cprintf('*red','Many errors may be introduced by using an older MATLAB version.\n Users of out-of-date versions are far more likely to face additional challenges in running this code.\n');
+		fcn_INTERNAL_printRed('Many errors may be introduced by using an older MATLAB version.\n Users of out-of-date versions are far more likely to face additional challenges in running this code.\n');
 	else
 		warning('Expected MATLAB release %s, but found release %s instead.',expectedRelease,thisVersion);
-		fcn_DebugTools_cprintf('*red','Other versions have not been tested yet but should work.\nPlease report any code discrepancies so that the code can remain up-to-date!\n');
+		fcn_INTERNAL_printRed('Other versions have not been tested yet but should work.\nPlease report any code discrepancies so that the code can remain up-to-date!\n');
 	end
 	warning(saved);
-	fprintf(1,'Press any key to continue.\n');
-	pause;
+	fcn_INTERNAL_waitForKey;
 end
-
-thisPath = pwd;
-
-% Confirm that path contains no spaces
-if contains(thisPath,' ')
-	warning('A space character was found in the working path: %s. Spaces in file names and paths can cause evaluation errors in some of the functions within this code set.',thisPath);
-	fcn_DebugTools_cprintf('*red','Please consider installing the code into a folder that has no spaces.');
-	fprintf(1,'Press any key to continue.\n');
-	pause;
-end
-
-% Confirm that path contains no minus signs
-if contains(thisPath,'-')
-	warning('A minus character was found in the working path: %s. Minus signs in file names and paths will cause evaluation errors in some of the functions within this code set.',thisPath);
-	fcn_DebugTools_cprintf('*red','Please re-install the code into a folder that has no minus signs in the path name.');
-	fprintf(1,'Press any key to continue.\n');
-	pause;
-end
-
 
 end % Ends fcn_INTERNAL_setupWorkspace
 
-%% IVSG BOOTSTRAP v1.2 (2026-11-29) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fcn_INTERNAL_installLibraries
+function fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders)
+% Installs DebugTools, then the listed libraries, with the newest installer
+% to hand: the one in the newest Utilities/DebugTools_* release that has
+% it, else the copy in Installer/. With empty lists it installs DebugTools
+% alone (the release check uses this, as it needs DebugTools).
+[flag_previousDebugFound, func_handle_autoInstallReposDebug] = fcn_INTERNAL_checkForPriorDebugInstall;
+[flag_previousAutoinstallFound, func_handle_autoInstallReposAutoinstall] = fcn_INTERNAL_checkForAutoinstall;
+
+if ~flag_previousDebugFound && ~flag_previousAutoinstallFound
+	error('Installers are missing. Irrecoverable error!');
+else
+	% Decide which autoInstaller to use, defaulting to the most recent
+	% one
+	if flag_previousDebugFound
+		func_handle_autoInstallRepos = func_handle_autoInstallReposDebug;
+	else
+		func_handle_autoInstallRepos = func_handle_autoInstallReposAutoinstall;
+	end
+end
+
+% Clear prior global variable flags
+clear global FLAG_*
+
+% Call the function to do the install. Offline (or near GitHub's hourly
+% limit), the installer itself uses the newest installed release of each
+% library, and stops with one error listing any that are missing.
+func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
+end % Ends fcn_INTERNAL_installLibraries
+
+%% fcn_INTERNAL_printRed
+function fcn_INTERNAL_printRed(messageText)
+% Prints a warning's explanation in red with DebugTools' cprintf when it
+% is installed; else in plain text (an empty dependency list installs no
+% DebugTools)
+if exist('fcn_DebugTools_cprintf','file')
+	fcn_DebugTools_cprintf('*red', messageText);
+else
+	fprintf(1, messageText);
+end
+end % Ends fcn_INTERNAL_printRed
+
+%% fcn_INTERNAL_checkRepoLocation
+function fcn_INTERNAL_checkRepoLocation(repoFolder, startFolder)
+% Says which folder the demo runs from, so that a second or older copy run
+% by mistake is noticed, and warns when that folder is inside a
+% cloud-synced one. It only prints: it never stops the demo or waits for a
+% key, so it cannot get in the way when time is short (bootstrap v1.7).
+fprintf(1,'Running from this folder: %s\n', repoFolder);
+if ~strcmpi(startFolder, repoFolder)
+	fprintf(1,'\tMATLAB''s current folder was different: %s\n', startFolder);
+	fprintf(1,'\tIt has been changed to the folder above. If that is not the copy you meant to run, open the demo script in the copy you want and run it there.\n');
+end
+
+syncService = fcn_INTERNAL_findSyncService(repoFolder);
+if ~isempty(syncService)
+	saved = warning("query","backtrace");
+	warning("off","backtrace");
+	warning(['This repo is inside a folder that %s keeps in sync: %s\n' ...
+		'%s changes files while you work, so git can show nearly every file ' ...
+		'as changed, and pulls can fail. The demo goes on, but please clone ' ...
+		'the repo again into a folder outside %s, for example C:\\GitHub, and ' ...
+		'work in that copy.'], syncService, repoFolder, syncService, syncService);
+	warning(saved);
+end
+end % Ends fcn_INTERNAL_checkRepoLocation
+
+%% fcn_INTERNAL_findSyncService
+function syncService = fcn_INTERNAL_findSyncService(thisFolder)
+% The name of the cloud service that syncs this folder, or '' for none. A
+% folder counts as synced when a folder in its path is named as the
+% service names its own, or when it is inside a folder that Windows lists
+% in the OneDrive environment variables. Uses only MATLAB's own functions.
+syncService = '';
+
+% Each service, and the names it gives its folders (whole folder names, so
+% a repo called "DropboxTools" or "ToolBox" is not taken for one)
+serviceNames = {
+	'OneDrive',     '^OneDrive([ -].*)?$';                 % "OneDrive - Penn State"; "OneDrive-PennState" on a Mac
+	'Dropbox',      '^Dropbox([ -]*\(.*\))?$';             % "Dropbox (Personal)"
+	'Google Drive', '^(Google ?Drive([ -].*)?|My Drive)$'; % "GoogleDrive-name@..." on a Mac
+	'iCloud Drive', '^(iCloud ?Drive|Mobile Documents|com~apple~CloudDocs)$';
+	'Box',          '^Box( Sync|-.*)?$'};                  % "Box-Box" on a Mac
+folderNames = regexp(thisFolder, '[\\/]+', 'split');
+for ith_service = 1:size(serviceNames,1)
+	if any(~cellfun(@isempty, regexpi(folderNames, serviceNames{ith_service,2}, 'once')))
+		syncService = serviceNames{ith_service,1};
+		return;
+	end
+end
+
+% OneDrive can sync a folder of any name; Windows lists its folders here
+for variableName = {'OneDrive','OneDriveCommercial','OneDriveConsumer'}
+	syncedFolder = regexprep(getenv(variableName{1}), '[\\/]+$', '');
+	if ~isempty(syncedFolder) && (strcmpi(thisFolder, syncedFolder) || ...
+			startsWith(thisFolder, [syncedFolder filesep], 'IgnoreCase', true))
+		syncService = 'OneDrive';
+		return;
+	end
+end
+end % Ends fcn_INTERNAL_findSyncService
+
+%% fcn_INTERNAL_checkWorkingPath
+function fcn_INTERNAL_checkWorkingPath(thisPath)
+% Checks the folder the repo is in, before anything is installed, so the
+% warning comes first even if something later fails. Uses only MATLAB's
+% own functions, because DebugTools may not be installed yet.
+% - A minus sign in the path (a plain "git clone" of a repo named
+%   ivsg-psu-... gives one in the repo's own folder name) or a space may
+%   cause errors in some functions: a warning, then a wait for a key.
+%   (Installers older than DebugTools_2026_12_14 stop with "Invalid use of
+%   operator." in a folder whose name has a minus sign.)
+saved = warning("query","backtrace");
+warning("off","backtrace");
+if contains(thisPath,'-')
+	warning(['A minus sign was found in the path: %s\n' ...
+		'Minus signs in folder names can cause errors in some functions, and ' ...
+		'installers older than DebugTools_2026_12_14 stop on them. Please ' ...
+		'consider renaming the folder (for example, replace each - with _).'], thisPath);
+	fcn_INTERNAL_waitForKey;
+end
+if contains(thisPath,' ')
+	warning(['A space was found in the path: %s\n' ...
+		'Spaces in folder names can cause errors in some functions. Please ' ...
+		'consider moving the repo into a folder that has no spaces in its path.'], thisPath);
+	fcn_INTERNAL_waitForKey;
+end
+warning(saved);
+end % Ends fcn_INTERNAL_checkWorkingPath
+
+%% fcn_INTERNAL_waitForKey
+function fcn_INTERNAL_waitForKey
+% Waits for a key after a warning, so it can be read. Started with -batch,
+% MATLAB has no one to press a key (and pause with no arguments stops with
+% an error there), so it goes on at once.
+if batchStartupOptionUsed
+	return;
+end
+fprintf(1,'Press any key to continue.\n');
+pause;
+end % Ends fcn_INTERNAL_waitForKey
+
+%% fcn_INTERNAL_readDependencyList
+function [dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(listFile)
+% Reads dependencies.json, the list of the repos this repo needs. Uses
+% only MATLAB's own jsondecode, because DebugTools may not be installed
+% yet. The file holds a list, [] when there are none, such as:
+%   [ {"Name": "PathClass",
+%      "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
+%      "Subfolders": ["Functions", "Data"]} ]
+% A missing file counts as an empty list.
+dependencyURLs = {};
+dependencySubfolders = {};
+dependencyNames = {};
+if ~exist(listFile,'file')
+	return;
+end
+
+dependencyList = jsondecode(fileread(listFile));
+
+% jsondecode gives a struct array when every entry has the same fields,
+% and a cell array of structs when they differ: make both a cell array
+if isstruct(dependencyList)
+	dependencyList = num2cell(dependencyList);
+elseif ~iscell(dependencyList) && ~isempty(dependencyList)
+	error('%s must hold a list of entries, [] when there are none.', listFile);
+end
+
+for ith_repo = 1:length(dependencyList)
+	thisEntry = dependencyList{ith_repo};
+	if ~isstruct(thisEntry) || ~all(isfield(thisEntry,{'Name','URL','Subfolders'}))
+		error('Entry %d of %s needs the fields Name, URL and Subfolders.', ith_repo, listFile);
+	end
+	dependencyNames{ith_repo} = thisEntry.Name; %#ok<AGROW>
+	dependencyURLs{ith_repo} = thisEntry.URL; %#ok<AGROW>
+	% One subfolder decodes as text, several as a cell array: make both a
+	% row cell array
+	dependencySubfolders{ith_repo} = reshape(cellstr(thisEntry.Subfolders),1,[]); %#ok<AGROW>
+end
+end % Ends fcn_INTERNAL_readDependencyList
+
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

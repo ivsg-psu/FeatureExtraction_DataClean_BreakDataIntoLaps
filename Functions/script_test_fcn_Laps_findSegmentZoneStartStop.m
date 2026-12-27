@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_findSegmentZoneStartStop.m
 % tests fcn_Laps_findSegmentZoneStartStop.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
 
 % REVISION HISTORY:
 %
@@ -22,6 +24,8 @@
 % - In script_test_fcn_Laps_findSegmentZoneStartStop
 %   % * Added tests 20001 (wrong segments) and 20002 (3D segment), whose
 %   %   % cases were only listed under Fail conditions and never ran
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
 
 % TO-DO:
 %
@@ -55,7 +59,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Basic demo');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -77,7 +81,7 @@ segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
         segment_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -97,7 +101,7 @@ assert(isequal(zone_start_indices,10));
 assert(isequal(zone_end_indices,11));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 
@@ -105,7 +109,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 10002;
 titleString = sprintf('DEMO case: Returns nothing since there is no portion of the path in the criteria even though the path goes right over the criteria');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -126,7 +130,7 @@ segment_definition = [0 0; 1 0]; % Starts at [0,0], ends at [1 0]
         segment_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isempty(zone_start_indices));
@@ -139,14 +143,14 @@ assert(isempty(zone_end_indices));
 % (no values because is empty)
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% DEMO case: Returns one hit, right on start of path
 figNum = 10003;
 titleString = sprintf('DEMO case: Returns one hit, right on start of path');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -167,7 +171,7 @@ segment_definition = [-1 0; -1 1]; % Starts at [-1,0], ends at [-1 1]
         segment_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -187,14 +191,14 @@ assert(isequal(zone_start_indices,1));
 assert(isequal(zone_end_indices,2));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% DEMO case: Returns no hit, crossed wrong way
 figNum = 10004;
 titleString = sprintf('DEMO case: Returns no hit, crossed wrong way');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -215,7 +219,7 @@ segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
         segment_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isempty(zone_start_indices));
@@ -228,13 +232,13 @@ assert(isempty(zone_end_indices));
 % (no values because is empty)
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Returns no hit, also crossed wrong way
 figNum = 10005;
 titleString = sprintf('DEMO case: Returns no hit, also crossed wrong way');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -255,7 +259,7 @@ segment_definition = [0 1; 0 0]; % Starts at [0,1], ends at [0 0]
         segment_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isempty(zone_start_indices));
@@ -268,14 +272,14 @@ assert(isempty(zone_end_indices));
 % (no values because is empty)
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Returns two hits, even though crossed three times since only 2 crossings in correct direction
 % One crossing is in the wrong direction!
 figNum = 10006;
 titleString = sprintf('DEMO case: Returns two hits, even though crossed three times since only 2 crossings in correct direction');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -298,7 +302,7 @@ segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
         segment_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -318,14 +322,14 @@ assert(isequal(zone_start_indices,[10; 52]));
 assert(isequal(zone_end_indices,[11; 53]));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% DEMO case: Multiple crossings
 figNum = 10007;
 titleString = sprintf('DEMO case: Multiple crossings');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create the query path
 query_path = ...
@@ -337,7 +341,7 @@ segment_definition = [0 -2; 0 2]; % Starts at [0,0], ends at [0 1]
         query_path,...
         segment_definition,...
         FigNum=figNum);
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -357,7 +361,7 @@ assert(isequal(zone_start_indices,[1; 3; 5; 8; 10]));
 assert(isequal(zone_end_indices,[2; 4; 6; 9; 11]));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial

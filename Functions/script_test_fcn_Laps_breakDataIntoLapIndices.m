@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_breakDataIntoLapIndices.m
 % tests fcn_Laps_breakDataIntoLapIndices.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
 
 % REVISION HISTORY:
 %
@@ -25,6 +27,8 @@
 %   % * Added tests 20010 (wrong zones) and 20011 (3D zones), which were
 %   %   % only listed under Fail conditions and never ran
 %   % * Fail conditions now use data that exists
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
 
 % TO-DO:
 %
@@ -58,7 +62,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: call the function to show it operating on the 9th data set');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 9;
 
@@ -78,7 +82,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -103,7 +107,7 @@ assert(isequal(199,max(cell_array_of_lap_indices{2})));
 assert(isequal(293,max(cell_array_of_lap_indices{3})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 % Plot the results
@@ -116,7 +120,7 @@ end
 figNum = 10002;
 titleString = sprintf('DEMO case: show how a lap is missed if start zone is not big enough, 9th example data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 9;
 
@@ -136,7 +140,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -159,7 +163,7 @@ assert(isequal(88,max(cell_array_of_lap_indices{1})));
 assert(isequal(293,max(cell_array_of_lap_indices{2})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 % Plot the results
 if 1==0
@@ -171,7 +175,7 @@ end
 figNum = 10003;
 titleString = sprintf('DEMO case: show the use of segment definition, 9th example data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 9;
 
@@ -190,7 +194,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -215,7 +219,7 @@ assert(isequal(199,max(cell_array_of_lap_indices{2})));
 assert(isequal(293,max(cell_array_of_lap_indices{3})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 % Plot the results
 if 1==0
@@ -228,7 +232,7 @@ end
 figNum = 10004;
 titleString = sprintf('DEMO case: call the function with 8th example data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 8;
 
@@ -239,7 +243,6 @@ start_definition = [0 -10; 0 10]; % Line segment
 end_definition = [90 0; 110 0]; % Line segment
 excursion_definition = []; % empty
 
-figNum = 5;
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -249,7 +252,7 @@ figNum = 5;
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -274,7 +277,7 @@ assert(isequal(261,max(cell_array_of_lap_indices{2})));
 assert(isequal(405,max(cell_array_of_lap_indices{3})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 % Plot the results
 if 1==0
@@ -286,7 +289,7 @@ end
 figNum = 10005;
 titleString = sprintf('DEMO case: call the function to show it operating, 8th data set');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 8;
 
@@ -306,7 +309,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -331,7 +334,7 @@ assert(isequal(261,max(cell_array_of_lap_indices{2})));
 assert(isequal(405,max(cell_array_of_lap_indices{3})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 % Plot the results
 if 1==0
@@ -343,7 +346,7 @@ end
 figNum = 10006;
 titleString = sprintf('DEMO case: use a new set of laps data, 5th data set');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 5;
 
@@ -363,7 +366,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -388,7 +391,7 @@ assert(isequal(118,max(cell_array_of_lap_indices{2})));
 assert(isequal(190,max(cell_array_of_lap_indices{3})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 % Plot the results
 if 1==0
@@ -400,7 +403,7 @@ end
 figNum = 10007;
 titleString = sprintf('DEMO case: call the function to show it gives nothing if line segments are backwards, 5th data set');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 5;
 
@@ -420,7 +423,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -440,7 +443,7 @@ assert(isempty(cell_array_of_lap_indices));
 assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 % Plot the results
 if 1==0
@@ -452,7 +455,7 @@ end
 figNum = 10008;
 titleString = sprintf('DEMO case: use a new set of laps data, 6th data set');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 6;
 
@@ -473,7 +476,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -498,7 +501,7 @@ assert(isequal(190,max(cell_array_of_lap_indices{2})));
 assert(isequal(334,max(cell_array_of_lap_indices{3})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 % Plot the results
@@ -511,7 +514,7 @@ end
 figNum = 10009;
 titleString = sprintf('DEMO case: call the function to show gives weird results if start overlaps path twice');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 6;
 
@@ -531,7 +534,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -560,7 +563,7 @@ for ith_lap = 1:Nlaps
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 % Plot the results
 if 1==0
@@ -592,7 +595,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 tempXYdata = [-1 1; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
@@ -608,7 +611,7 @@ excursion_definition = [];
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable sizes
 Nlaps = 0;
@@ -623,14 +626,14 @@ assert(isempty(cell_array_of_lap_indices));
 assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% TEST case: This one returns nothing since there is one point in criteria
 figNum = 20002;
 titleString = sprintf('TEST case: This one returns nothing since there is one point in criteria');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 tempXYdata = [-1 1; 0 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
@@ -646,7 +649,7 @@ excursion_definition = [];
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable sizes
 Nlaps = 0;
@@ -661,13 +664,13 @@ assert(isempty(cell_array_of_lap_indices));
 assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: This one returns nothing since there is only two points in criteria
 figNum = 20003;
 titleString = sprintf('TEST case: This one returns nothing since there is only two points in criteria');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 tempXYdata = [-1 1; 0 0; 0.1 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
@@ -683,7 +686,7 @@ excursion_definition = [];
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable sizes
 Nlaps = 0;
@@ -698,14 +701,14 @@ assert(isempty(cell_array_of_lap_indices));
 assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: returns nothing since the minimum point is at the start
 % and so there is no strong minimum inside the zone
 figNum = 20004;
 titleString = sprintf('TEST case: returns nothing since the minimum point is at the start');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 tempXYdata = [-1 1; 0 0; 0.01 0; 0.02 0; 0.03 0; 1 1];
@@ -722,7 +725,7 @@ excursion_definition = [];
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable sizes
 Nlaps = 0;
@@ -737,14 +740,14 @@ assert(isempty(cell_array_of_lap_indices));
 assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: returns nothing since the minimum point is at the end
 % and so there is no strong minimum inside the zone
 figNum = 20005;
 titleString = sprintf('TEST case: returns nothing since the minimum point is at the end');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 tempXYdata = [-1 1; -0.03 0; -0.02 0; -0.01 0; 0 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
@@ -760,7 +763,7 @@ excursion_definition = [];
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable sizes
 Nlaps = 0;
@@ -775,13 +778,13 @@ assert(isempty(cell_array_of_lap_indices));
 assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: returns nothing since the path doesn't return to start and no end spec given
 figNum = 20006;
 titleString = sprintf('TEST case: returns nothing since the path doesn''t return to start and no end spec given');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 tempXYdata = [-1 1; -0.03 0; -0.02 0; 0 0; 0.1 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
@@ -797,7 +800,7 @@ excursion_definition = [];
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable sizes
 Nlaps = 0;
@@ -812,13 +815,13 @@ assert(isempty(cell_array_of_lap_indices));
 assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: returns nothing since the end is incomplete
 figNum = 20007;
 titleString = sprintf('TEST case: returns nothing since the end is incomplete');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -842,7 +845,7 @@ excursion_definition = [];
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable sizes
 Nlaps = 0;
@@ -857,13 +860,13 @@ assert(isempty(cell_array_of_lap_indices));
 assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Show that start and end points can overlap by their boundaries
 figNum = 20008;
 titleString = sprintf('TEST case: Show that start and end points can overlap by their boundaries');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -887,7 +890,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -908,14 +911,14 @@ assert(isequal(2,min(cell_array_of_lap_indices{1})));
 assert(isequal(20,max(cell_array_of_lap_indices{1})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% TEST case: show that the start and end points can be at the absolute ends
 figNum = 20009;
 titleString = sprintf('TEST case: show that the start and end points can be at the absolute ends');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -939,7 +942,7 @@ excursion_definition = []; % empty
         ExcursionZone=excursion_definition,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
@@ -960,7 +963,7 @@ assert(isequal(1,min(cell_array_of_lap_indices{1})));
 assert(isequal(21,max(cell_array_of_lap_indices{1})));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: wrong zones give an error that names the input
 figNum = 20010;
@@ -1031,6 +1034,27 @@ actualIndices = fcn_Laps_breakDataIntoLapIndices(...
 assert(contains(lastwarn,'flattened into 2D'));
 assert(~isempty(actualIndices));
 assert(isequal(expectedIndices,actualIndices));
+
+%% TEST case: wrong paths are errors with their own ID
+figNum = 20012;
+titleString = sprintf('TEST case: wrong paths are errors with their own ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+wrongPaths = {
+    [0 0];        % Only one point
+    [0 0; NaN 1]; % A NaN
+    ones(5,4);    % Four columns
+    'abc';        % Not numbers
+    };
+for ith_case = 1:length(wrongPaths)
+    errorID = '';
+    try
+        fcn_Laps_breakDataIntoLapIndices(wrongPaths{ith_case}, [1 3 0 0]);
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:breakDataIntoLapIndices:badPath'));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

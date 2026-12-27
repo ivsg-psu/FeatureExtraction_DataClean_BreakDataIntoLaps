@@ -38,7 +38,6 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Laps_checkZoneType
 %      fcn_Laps_plotSegmentZoneDefinition
 %      fcn_Laps_plotPointZoneDefinition
@@ -50,6 +49,8 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 %
 % This function was written on 2022_07_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu 
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -83,6 +84,10 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_plotZoneDefinition
+%   % * Added the template version line (function v1.2)
 
 % TO-DO:
 %

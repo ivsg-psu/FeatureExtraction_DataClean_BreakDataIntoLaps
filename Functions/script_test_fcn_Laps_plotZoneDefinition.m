@@ -1,5 +1,7 @@
-% script_test_fcn_Laps_plotZoneDefinition.m.m
-% Tests fcn_Laps_plotZoneDefinition.m.m
+% script_test_fcn_Laps_plotZoneDefinition.m
+% Tests fcn_Laps_plotZoneDefinition.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
        
 % REVISION HISTORY:
 %
@@ -23,6 +25,11 @@
 %   %   % graphics objects in the expected figure (fcn_INTERNAL_checkPlotHandles)
 %   % * Added case 10007: point zone without figNum, segment zone with -1
 %   % * Converted calls to Name=Value optional inputs (PlotStyle, FigNum)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_plotZoneDefinition
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
 
 % TO-DO:
 %
@@ -55,15 +62,15 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Basic demo');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in some working data
 segment_zone_definition = [1 2; 3 4]; % Starts at 1,2 and ends at 3,4
 
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -75,13 +82,13 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Show default point zone 
 figNum = 10002;
 titleString = sprintf('DEMO case: Show default point zone');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 zone_center = [-1 2];
@@ -90,9 +97,9 @@ zone_radius = 2;
 point_zone_definition = [zone_radius num_points zone_center];
 
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition, FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -104,21 +111,21 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Show that can set the color segment zone
 figNum = 10003;
 titleString = sprintf('DEMO case: Show that can set the color segment zone');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in some working data
 segment_zone_definition = [1 2; 3 4]; % Starts at 1,2 and ends at 3,4
 
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, PlotStyle='r', FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -130,13 +137,13 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Show that can set the color point zone
 figNum = 10004;
 titleString = sprintf('DEMO case: Show that can set the color point zone');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 zone_center = [-1 2];
 num_points = 3;
@@ -144,9 +151,9 @@ zone_radius = 2;
 point_zone_definition = [zone_radius num_points zone_center];
 
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition, PlotStyle='r', FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -158,14 +165,14 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% DEMO case: Specify zone, style, and figure
 figNum = 10005;
 titleString = sprintf('DEMO case: Specify zone, style, and figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in some working data
 segment_zone_definition = [1 2; 3 4]; % Starts at 1,2 and ends at 3,4
@@ -178,7 +185,7 @@ point_zone_definition = [zone_radius num_points zone_center];
 
 plotStyle = 'g-';
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition, PlotStyle=plotStyle, FigNum=figNum);
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -190,9 +197,9 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, PlotStyle=plotStyle, FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -204,14 +211,14 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% DEMO case: Show that can set the figure without specifying plot color
 figNum = 10006;
 titleString = sprintf('DEMO case: Show that can set the figure without specifying plot color');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Fill in some working data
@@ -226,7 +233,7 @@ point_zone_definition = [zone_radius num_points zone_center];
 % leave the plot style empty
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition,FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -238,9 +245,9 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition,FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
@@ -252,13 +259,13 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Point zone without figure number, then segment zone with figNum of -1
 figNum = 10007;
 titleString = sprintf('DEMO case: Point zone without figure number, then segment zone with figNum of -1');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 zone_center = [-1 2];
 num_points = 3;
@@ -273,12 +280,12 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % figNum of -1 skips input checks and also plots into the current figure
 cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, PlotStyle='r', FigNum=-1);
 fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

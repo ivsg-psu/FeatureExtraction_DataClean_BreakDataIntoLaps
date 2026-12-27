@@ -39,3 +39,12 @@ Affects: W006, W007, script_demo_Laps.m, README.md.
 ## D006 · 2026-12-27 04:39 ET · Sean Brennan (clicked in this repo's chat)
 Claude may run the installer once in an empty test folder (it downloads DebugTools and PathClass), and may update `CLAUDE.md` with these answers.  ← Q006 A, Q007 A
 Affects: the clean install test, CLAUDE.md.
+
+## D007 · 2026-12-27 04:45 ET · Sean Brennan (in the Kit's chat, passed on by the Kit's session)
+"Laps did not correct the repo's format to the current template, all the demos are not in standard form, main demo script was not prepared for release per template instructions. These are just the obvious issues Sean found already. No releases of repos that have known issues, so Laps is not releasable yet."
+The first merge and release request (MRG1) is withdrawn; W008 comes first, then Sean looks at the demos (T001), then a new request.
+Affects: W001, W008, T001.
+
+## D008 · 2026-12-27 05:07 ET · Sean Brennan (clicked in this repo's chat)
+Claude may run the installer in an empty test folder again, as often as this release needs it.  ← Q008 A
+Affects: the clean install test.

@@ -111,7 +111,6 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Laps_checkZoneType
 %      fcn_Laps_breakDataIntoLapIndices
 %      fcn_Laps_plotLapsXY
@@ -124,6 +123,8 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 %
 % This function was written on 2022_04_03 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 
 % REVISION HISTORY:
@@ -196,6 +197,10 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_Laps_breakDataIntoLaps
 %   % * Header states the units; no change to the code
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
 
 % TO-DO:
 %
@@ -266,7 +271,11 @@ if 0==flag_max_speed
         % arguments block above
 
         % Check the input_path variables
-        fcn_DebugTools_checkInputsToFunctions(input_path, 'path2or3D');
+        if ~isnumeric(input_path) || ~ismatrix(input_path) || ~any(size(input_path,2)==[2 3]) || ...
+                size(input_path,1)<2 || any(isnan(input_path(:)))
+            error('Laps:breakDataIntoLaps:badPath', ...
+                'input_path must be an N x 2 or N x 3 matrix of points, with N of at least 2 and no NaN.');
+        end
 
         % NOTE: the zone definitions are checked below
     end
@@ -389,14 +398,15 @@ end
 if flag_do_plots
 
     % plot the final XY result
-    figure(figNum);
-    clf;
+    figHandle = figure(figNum);
+    clf(figHandle);
+    axesHandle = axes('Parent',figHandle);
 
     % Everything put together
-    hold on;
-    grid on
-    axis equal
-    title('Results of breaking data into laps');
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    axis(axesHandle,'equal');
+    title(axesHandle,'Results of breaking data into laps');
 
     plot_cellArrayOfPaths = cell(Nlaps+3,1);
     plot_cellArrayOfPaths{1} = input_path;
@@ -440,7 +450,7 @@ if flag_do_plots
 
     % Build the legend once, after everything is plotted, from the
     % DisplayName of each visible line
-    h_legend = legend('Interpreter','none');
+    h_legend = legend(axesHandle,'Interpreter','none');
     set(h_legend,'AutoUpdate','off');
 
 end

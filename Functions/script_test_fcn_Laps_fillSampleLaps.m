@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_fillSampleLaps.m
 % tests fcn_Laps_fillSampleLaps.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
 
 % REVISION HISTORY:
 %
@@ -17,6 +19,11 @@
 %   % * Converted calls to Name=Value optional inputs
 %   % * Speed comparison now also times input checks turned off by
 %   %   % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_fillSampleLaps
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
 
 % TO-DO:
 %
@@ -49,13 +56,13 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Basic demo');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Call the function to fill in an array of "path" type
 laps_array = fcn_Laps_fillSampleLaps(FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 assert(iscell(laps_array));
 % Check variable types
@@ -68,7 +75,7 @@ assert(isequal(Nlaps,length(laps_array)));
 % Check variable values
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

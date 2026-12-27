@@ -132,11 +132,9 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Laps_checkZoneType
 %      fcn_Laps_findPointZoneStartStopAndMinimum
 %      fcn_Laps_findSegmentZoneStartStop
-%      fcn_DebugTools_debugPrintStringToNCharacters
 %
 % EXAMPLES:
 %
@@ -145,6 +143,8 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %
 % This function was written on 2022_07_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -188,6 +188,11 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %   % * Header and comments now state where laps start and end in point
 %   %   % zones as the code does it, and state the units; no change to the
 %   %   % code
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Debug tables no longer need DebugTools
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
 
 % TO-DO:
 %
@@ -259,7 +264,11 @@ if 0==flag_max_speed
 
         % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
         % or more
-        fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
+        if ~isnumeric(input_path) || ~ismatrix(input_path) || ~any(size(input_path,2)==[2 3]) || ...
+                size(input_path,1)<2 || any(isnan(input_path(:)))
+            error('Laps:breakDataIntoLapIndices:badPath', ...
+                'input_path must be an N x 2 or N x 3 matrix of points, with N of at least 2 and no NaN.');
+        end
     end
 end
 
@@ -532,17 +541,17 @@ if flag_do_debug
     H1 = sprintf('%s','Start');
     H2 = sprintf('%s','End');
     H3 = sprintf('%s','Minimum');
-    short_H1 = fcn_DebugTools_debugPrintStringToNCharacters(H1,print_width);
-    short_H2 = fcn_DebugTools_debugPrintStringToNCharacters(H2,print_width);
-    short_H3 = fcn_DebugTools_debugPrintStringToNCharacters(H3,print_width);
+    short_H1 = fcn_INTERNAL_padToWidth(H1,print_width);
+    short_H2 = fcn_INTERNAL_padToWidth(H2,print_width);
+    short_H3 = fcn_INTERNAL_padToWidth(H3,print_width);
     fprintf(1,'%s %s %s\n',short_H1, short_H2, short_H3);
     for ith_index = 1:length(start_zone_start_indices)
         T1 = sprintf('%d',start_zone_start_indices(ith_index));
         T2 = sprintf('%d',start_zone_end_indices(ith_index));
         T3 = sprintf('%d',start_zone_min_indices(ith_index));
-        short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-        short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-        short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+        short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+        short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+        short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
         fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
     end
     
@@ -554,9 +563,9 @@ if flag_do_debug
             T1 = sprintf('%d',excursion_zone_start_indices(ith_index));
             T2 = sprintf('%d',excursion_zone_end_indices(ith_index));
             T3 = sprintf('%d',excursion_zone_min_indices(ith_index));
-            short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-            short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-            short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+            short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+            short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+            short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
             fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
         end
     catch
@@ -571,9 +580,9 @@ if flag_do_debug
             T1 = sprintf('%d',end_zone_start_indices(ith_index));
             T2 = sprintf('%d',end_zone_end_indices(ith_index));
             T3 = sprintf('%d',end_zone_min_indices(ith_index));
-            short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-            short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-            short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+            short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+            short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+            short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
             fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
         end
     catch
@@ -623,20 +632,20 @@ if flag_do_debug
     H1 = sprintf('%s','Start');
     H2 = sprintf('%s','Transition');
     H3 = sprintf('%s','End');
-    short_H1 = fcn_DebugTools_debugPrintStringToNCharacters(H1,print_width);
-    short_H2 = fcn_DebugTools_debugPrintStringToNCharacters(H2,print_width);
-    short_H3 = fcn_DebugTools_debugPrintStringToNCharacters(H3,print_width);
+    short_H1 = fcn_INTERNAL_padToWidth(H1,print_width);
+    short_H2 = fcn_INTERNAL_padToWidth(H2,print_width);
+    short_H3 = fcn_INTERNAL_padToWidth(H3,print_width);
     fprintf(1,'%s %s %s\n',short_H1, short_H2, short_H3);
     for ith_index = 1:length(test_laps(:,1))
         T1 = sprintf('%d',test_laps(ith_index,1));
         T2 = sprintf('%d',test_laps(ith_index,2));
         T3 = sprintf('%d',test_laps(ith_index,3));
-        short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-        short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-        short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+        short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+        short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+        short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
         fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
     end
-    fprintf(1,'Number of comlete laps: %d\n',Nlaps);
+    fprintf(1,'Number of complete laps: %d\n',Nlaps);
 end
 
 %% Save everything in a laps array - this is an array of ONLY complete laps
@@ -663,17 +672,17 @@ if flag_do_debug
         H1 = sprintf('%s','Start');
         H2 = sprintf('%s','Transition');
         H3 = sprintf('%s','End');
-        short_H1 = fcn_DebugTools_debugPrintStringToNCharacters(H1,print_width);
-        short_H2 = fcn_DebugTools_debugPrintStringToNCharacters(H2,print_width);
-        short_H3 = fcn_DebugTools_debugPrintStringToNCharacters(H3,print_width);
+        short_H1 = fcn_INTERNAL_padToWidth(H1,print_width);
+        short_H2 = fcn_INTERNAL_padToWidth(H2,print_width);
+        short_H3 = fcn_INTERNAL_padToWidth(H3,print_width);
         fprintf(1,'%s %s %s\n',short_H1, short_H2, short_H3);
         for ith_index = 1:length(laps_array(:,1))
             T1 = sprintf('%d',laps_array(ith_index,1));
             T2 = sprintf('%d',laps_array(ith_index,2));
             T3 = sprintf('%d',laps_array(ith_index,3));
-            short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-            short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-            short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+            short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+            short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+            short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
             fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
         end
     end
@@ -745,14 +754,14 @@ end
 if flag_do_plots
     
     % plot the final XY result
-    figure(figNum);
-    clf;
+    figHandle = figure(figNum);
+    clf(figHandle);
     
     % Everything put together
-    subplot(1,2,1);
-    hold on;
-    grid on
-    title('Results of breaking data into laps');
+    axesHandle = subplot(1,2,1,'Parent',figHandle);
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    title(axesHandle,'Results of breaking data into laps');
     
     
     
@@ -776,24 +785,24 @@ if flag_do_plots
     end
     
     % Plot results
-    plot(start_of_lap_x,start_of_lap_y,'g-','Linewidth',3,'DisplayName','Prelap');
-    plot(lap_x,lap_y,'b-','Linewidth',3,'DisplayName','Lap');
-    plot(end_of_lap_x,end_of_lap_y,'r-','Linewidth',3,'DisplayName','Postlap');
+    plot(axesHandle,start_of_lap_x,start_of_lap_y,'g-','Linewidth',3,'DisplayName','Prelap');
+    plot(axesHandle,lap_x,lap_y,'b-','Linewidth',3,'DisplayName','Lap');
+    plot(axesHandle,end_of_lap_x,end_of_lap_y,'r-','Linewidth',3,'DisplayName','Postlap');
     
-    h_legend = legend;
+    h_legend = legend(axesHandle);
     set(h_legend,'AutoUpdate','off');
     
-    xlabel('Indices');
-    ylabel('Lap number');
-    axis([0 length(input_path(:,1)) 0 Nlaps+0.5]);
+    xlabel(axesHandle,'Indices');
+    ylabel(axesHandle,'Lap number');
+    axis(axesHandle,[0 length(input_path(:,1)) 0 Nlaps+0.5]);
     
     
-    subplot(1,2,2);
+    axesHandle = subplot(1,2,2,'Parent',figHandle);
     % Plot the XY coordinates of the traversals
-    hold on;
-    grid on
-    title('Results of breaking data into laps');
-    axis equal
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    title(axesHandle,'Results of breaking data into laps');
+    axis(axesHandle,'equal');
     
     cellArrayOfPathsToPlot = cell(Nlaps+1,1);
     cellArrayOfPathsToPlot{1,1}     = input_path;
@@ -823,7 +832,7 @@ if flag_do_plots
         legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>
     end
     
-    h_legend = legend(legend_text);
+    h_legend = legend(axesHandle,legend_text);
     set(h_legend,'AutoUpdate','off');
     
     
@@ -887,3 +896,10 @@ end % Ends main function
 % y_circle = center_y + radius * sin(angles);
 % plot(x_circle,y_circle,'-','color',color,'Linewidth',linewidth);
 % end
+
+%% fcn_INTERNAL_padToWidth
+function paddedText = fcn_INTERNAL_padToWidth(inputText, numCharacters)
+% Cuts the text, or fills it with spaces, to exactly numCharacters, so the
+% columns of a debug table line up
+paddedText = sprintf('%-*s', numCharacters, inputText(1:min(end,numCharacters)));
+end % Ends fcn_INTERNAL_padToWidth

@@ -36,7 +36,7 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      (none outside base MATLAB)
 %
 % EXAMPLES:
 %
@@ -45,6 +45,8 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %
 % This function was written on 2022_04_02 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -90,6 +92,10 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_Laps_plotLapsXY
 %   % * Axis labels no longer say meters, since the path can be in any unit
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
 
 % TO-DO:
 %
@@ -159,11 +165,16 @@ if 0==flag_max_speed
 
         % Check the cellArrayOfPaths input
         if ~iscell(cellArrayOfPaths)
-            error('cellArrayOfPaths input must be a cell type');
+            error('Laps:plotLapsXY:badPaths', 'cellArrayOfPaths input must be a cell type');
         end
         for ith_cell = 1:numel(cellArrayOfPaths)
-            if ~isempty(cellArrayOfPaths{ith_cell})
-                fcn_DebugTools_checkInputsToFunctions(cellArrayOfPaths{ith_cell}, 'path2or3D');
+            thisPath = cellArrayOfPaths{ith_cell};
+            if ~isempty(thisPath)
+                if ~isnumeric(thisPath) || ~ismatrix(thisPath) || ~any(size(thisPath,2)==[2 3]) || ...
+                        size(thisPath,1)<2 || any(isnan(thisPath(:)))
+                    error('Laps:plotLapsXY:badPaths', ...
+                        'Path %d must be an N x 2 or N x 3 matrix of points, with N of at least 2 and no NaN.', ith_cell);
+                end
             end
         end
     end
@@ -186,6 +197,14 @@ else
 end
 flag_this_is_a_new_figure = isempty(get(temp_h,'Children'));
 
+% Every plotting call below is given the axes handle, so nothing can land
+% in another figure, even if MATLAB makes another figure current part way
+% through (it can, in hidden runs)
+axesHandle = get(temp_h,'CurrentAxes');
+if isempty(axesHandle)
+    axesHandle = axes('Parent',temp_h);
+end
+
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
@@ -201,14 +220,14 @@ flag_this_is_a_new_figure = isempty(get(temp_h,'Children'));
 NumPaths = numel(cellArrayOfPaths);
 cellArrayOfPlotHandles = cell(NumPaths,1);
 
-axis equal;
+axis(axesHandle,'equal');
 
 % Check to see if hold is already on. If it is not, set a flag to turn it
 % off after this function is over so it doesn't affect future plotting
 flag_shut_hold_off = 0;
-if ~ishold
+if ~ishold(axesHandle)
     flag_shut_hold_off = 1;
-    hold on
+    hold(axesHandle,'on');
 end
 
 % Plot each path. Empty paths get a NaN line, hidden from legends, so that
@@ -216,10 +235,10 @@ end
 for ith_path = 1:NumPaths
     thisPath = cellArrayOfPaths{ith_path};
     if ~isempty(thisPath)
-        cellArrayOfPlotHandles{ith_path} = plot(thisPath(:,1),thisPath(:,2),'-o',...
+        cellArrayOfPlotHandles{ith_path} = plot(axesHandle,thisPath(:,1),thisPath(:,2),'-o',...
             'DisplayName',sprintf('Path %d',ith_path));
     else
-        cellArrayOfPlotHandles{ith_path} = plot(NaN,NaN,'-o',...
+        cellArrayOfPlotHandles{ith_path} = plot(axesHandle,NaN,NaN,'-o',...
             'DisplayName',sprintf('Path %d',ith_path),'HandleVisibility','off');
     end
 end
@@ -229,28 +248,28 @@ end
 for ith_path = 1:NumPaths
     thisPath = cellArrayOfPaths{ith_path};
     if ~isempty(thisPath)
-        plot(thisPath(1,1),thisPath(1,2),'go','HandleVisibility','off');
-        plot(thisPath(end,1),thisPath(end,2),'ro','HandleVisibility','off');
+        plot(axesHandle,thisPath(1,1),thisPath(1,2),'go','HandleVisibility','off');
+        plot(axesHandle,thisPath(end,1),thisPath(end,2),'ro','HandleVisibility','off');
     end
 end
 
 % Shut the hold off?
 if flag_shut_hold_off
-    hold off;
+    hold(axesHandle,'off');
 end
 
 % Add labels?
 if flag_this_is_a_new_figure
-    title('X vs Y')
-    xlabel('X [unit of the path]')
-    ylabel('Y [unit of the path]')
+    title(axesHandle,'X vs Y')
+    xlabel(axesHandle,'X [unit of the path]')
+    ylabel(axesHandle,'Y [unit of the path]')
 
     % Make axis slightly larger
-    temp = axis;
+    temp = axis(axesHandle);
     axis_range_x = temp(2)-temp(1);
     axis_range_y = temp(4)-temp(3);
     percent_larger = 0.3;
-    axis([temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
+    axis(axesHandle,[temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
 end
 
 

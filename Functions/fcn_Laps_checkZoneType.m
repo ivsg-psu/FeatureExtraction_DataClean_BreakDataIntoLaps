@@ -36,7 +36,7 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      (none outside base MATLAB)
 %
 % EXAMPLES:
 %
@@ -45,6 +45,8 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 %
 % This function was written on 2022_07_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu 
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -78,6 +80,9 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 %   % * Fixed bug where a point zone with a radius of 0, or with 0 points,
 %   %   % was accepted. Both now give an error
 %   % * Corrected the sizes in the error message (1x4, 1x5, 2x2, 2x3)
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Added the template version line (function v1.2)
 
 % TO-DO:
 %
@@ -171,59 +176,45 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Check if it is a point zone by seeing if it is a 1x4 or 1x5
-try
-    % Check if it is 4 or 5 columns with exactly 1 row?
-    fcn_DebugTools_checkInputsToFunctions(zoneDefinition, '4or5column_of_numbers',[1 1]);
-    
-    % Check that the zone_radius input is greater than zero. NOTE: the
-    % 'positive_' types of DebugTools accept zero; 'strictlypositive_' do not
-    fcn_DebugTools_checkInputsToFunctions(zoneDefinition(1,1), 'strictlypositive_1column_of_numbers',[1 1]);
+% The checks are MATLAB's own, written out here: much faster than a general
+% checking function, and no library is needed. They always run, also in
+% fast mode, because the type of the zone is this function's result.
+zoneSize = size(zoneDefinition);
+flag_is_good_matrix = isnumeric(zoneDefinition) && ismatrix(zoneDefinition) && ~any(isnan(zoneDefinition(:)));
 
-    % Check that the num_points field is an integer greater than zero
-    fcn_DebugTools_checkInputsToFunctions(zoneDefinition(1,2), 'strictlypositive_1column_of_integers',1);
-    
-    % If got here - it should be a point_zone!
+% A point zone is 1x4 or 1x5: [radius num_points X Y] or
+% [radius num_points X Y Z], with a radius greater than zero and a whole
+% number of points greater than zero
+flag_is_a_point_zone = flag_is_good_matrix && zoneSize(1)==1 && any(zoneSize(2)==[4 5]) && ...
+    zoneDefinition(1,1)>0 && zoneDefinition(1,2)>0 && zoneDefinition(1,2)==round(zoneDefinition(1,2));
+
+% A segment zone is 2x2 or 2x3: [X_start Y_start; X_end Y_end], or the same
+% with Z values
+flag_is_a_segment_zone = flag_is_good_matrix && zoneSize(1)==2 && any(zoneSize(2)==[2 3]);
+
+if flag_is_a_point_zone
     flag_is_a_point_zone_type = 1;
-    
+
     % Set the zone values to limits of 2D
-    new_zoneDefinition = zoneDefinition; % default case
-    if isequal(size(zoneDefinition),[1 5])
+    new_zoneDefinition = zoneDefinition(1,1:4);
+    if zoneSize(2)==5
         warning('backtrace','on');
         warning('The Laps code zone types do not yet support 3D zone definitions. The %s zone, specified as a 3D point, is being flattened into 2D by ignoring the z-axis value.', stringLabel);
-        new_zoneDefinition = zoneDefinition(1,1:4);
     end
-    
-    
-catch
-    % Check that the zoneDefinition is in the segment format
-    % [X_start Y_start; X_end Y_end],
-    % or 3D version of same:
-    % [X_start Y_start Z_start; X_end Y_end Z_end],
-    
-    try
-        % Check that the input has either 2 or 3 columns with exactly 2
-        % rows?
-        fcn_DebugTools_checkInputsToFunctions(zoneDefinition, '2or3column_of_numbers',[2 2]);
-        
-    catch
-        error('The %s input must be a zone type: either a 1x4 or 1x5 variable in the case of a point zone, with a radius and a whole number of points that are both greater than zero, or a 2x2 or 2x3 variable in the case of a segment zone. Type ''help fcn_Laps_breakDataIntoLapIndices'' for more details.', stringLabel);
-    end
-    
-    % If got here - it should be a segment_zone!
-    flag_is_a_point_zone_type = 0;
-    
-    % Set the zone values to limits of 2D
-    new_zoneDefinition = zoneDefinition; % default case
-    if isequal(size(zoneDefinition),[2 3])
-        warning('backtrace','on');
-        warning('The Laps code zone types do not yet support 3D zone definitions. The input zone, specified as a 3D point, is being flattened into 2D by ignoring the z-axis value.');
-        new_zoneDefinition = zoneDefinition(1:2,1:2);
-    end
-    
-    
-end
 
+elseif flag_is_a_segment_zone
+    flag_is_a_point_zone_type = 0;
+
+    % Set the zone values to limits of 2D
+    new_zoneDefinition = zoneDefinition(1:2,1:2);
+    if zoneSize(2)==3
+        warning('backtrace','on');
+        warning('The Laps code zone types do not yet support 3D zone definitions. The %s zone, specified as a 3D point, is being flattened into 2D by ignoring the z-axis value.', stringLabel);
+    end
+
+else
+    error('Laps:checkZoneType:badZone', 'The %s input must be a zone type: either a 1x4 or 1x5 variable in the case of a point zone, with a radius and a whole number of points that are both greater than zero, or a 2x2 or 2x3 variable in the case of a segment zone. Type ''help fcn_Laps_breakDataIntoLapIndices'' for more details.', stringLabel);
+end
 
 
 %% Plot the results (for debugging)?

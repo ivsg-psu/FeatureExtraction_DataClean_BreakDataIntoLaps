@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_findPointZoneStartStopAndMinimum.m
 % tests fcn_Laps_findPointZoneStartStopAndMinimum.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
 
 % REVISION HISTORY:
 %
@@ -22,6 +24,8 @@
 % - In script_test_fcn_Laps_findPointZoneStartStopAndMinimum
 %   % * Added test 20001 (wrong inputs), whose cases were only listed under
 %   %   % Fail conditions and never ran
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
 
 % TO-DO:
 %
@@ -55,7 +59,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Returns the last three points');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -79,7 +83,7 @@ zone_radius = 0.2;
         zone_radius,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -106,7 +110,7 @@ assert(isequal(zone_end_indices,11));
 assert(isequal(zone_min_indices,11));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% DEMO case: Returns nothing since there is no portion of the path in the
@@ -114,7 +118,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 10002;
 titleString = sprintf('DEMO case: Returns nothing since there is no portion of the path in the');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -136,7 +140,7 @@ zone_radius = 0.2;   % Radius is 0.2
         zone_radius,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -152,7 +156,7 @@ assert(isempty(zone_min_indices));
 % (all are empty)
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 
@@ -160,7 +164,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 10003;
 titleString = sprintf('DEMO case: returns nothing since there is one portion of the path in the criteria');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -182,7 +186,7 @@ zone_radius = 0.2;   % Radius is 0.2
         zone_radius,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -198,13 +202,13 @@ assert(isempty(zone_min_indices));
 % (all are empty)
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: returns nothing since there are only two points only within boundary, the default requires 3
 figNum = 10004;
 titleString = sprintf('DEMO case: returns nothing since there are only two points only within boundary, the default requires 3');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -228,7 +232,7 @@ zone_radius = 0.23;
         zone_radius,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -244,7 +248,7 @@ assert(isempty(zone_min_indices));
 % (all are empty)
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 
@@ -252,7 +256,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 10004;
 titleString = sprintf('DEMO case: Returns nothing since there is only two points the path in the criteria. The third point is not strictly within the radius');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -275,7 +279,7 @@ zone_radius = 0.2;
         zone_radius,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -291,7 +295,7 @@ assert(isempty(zone_min_indices));
 % (all are empty)
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 
@@ -302,7 +306,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 10005;
 titleString = sprintf('DEMO case: Show effect of minimum_number_of_indices_in_zone');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -330,7 +334,7 @@ zone_num_points = 2;
         MinPointsInZone=zone_num_points,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -357,13 +361,13 @@ assert(isequal(zone_end_indices,12));
 assert(isequal(zone_min_indices,12));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: the previous one that worked now fails if raise number to 4 points in the zone
 figNum = 10006;
 titleString = sprintf('DEMO case: the previous one that worked now fails if raise number to 4 points in the zone');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -391,7 +395,7 @@ zone_num_points = 4;
         MinPointsInZone=zone_num_points,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -407,14 +411,14 @@ assert(isempty(zone_min_indices));
 % (all are empty)
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% DEMO case: Multiple laps
 figNum = 10007;
 titleString = sprintf('DEMO case: Multiple laps');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Create some data to plot
 full_steps = (-1:0.1:1)';
@@ -440,7 +444,7 @@ zone_num_points = 3;
         MinPointsInZone=zone_num_points,...
         FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(zone_start_indices));
@@ -467,7 +471,7 @@ assert(isequal(zone_end_indices,  [13; 33]));
 assert(isequal(zone_min_indices,  [12; 31]));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% Test cases start here. These are very simple, usually trivial

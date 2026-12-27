@@ -18,7 +18,7 @@
 ## Purpose
 A MATLAB library that cuts a recorded path (N x 2 or N x 3 points) into "laps": every portion that meets a start zone, then an optional excursion zone, then an end zone. It returns the laps as paths or as row indices, plus the parts before the first and after the last lap. (from README.md, checked against `Functions/fcn_Laps_breakDataIntoLaps.m`)
 It is for IVSG field data, where a vehicle drives the same area many times in one recording, such as laps of the Larson Test Track. (from README.md, "About The Project")
-State: release `BreakDataIntoLaps_2026_12_27` is a breaking change: optional inputs are Name=Value pairs. (from README.md, "Release notes")
+State: release `BreakDataIntoLaps_2026_12_27` is a breaking change: optional inputs are Name=Value pairs. The repo follows IVSG template v1.10. (from Documents/Documentation_Laps_ReleaseNotes.md and the header of script_demo_Laps.m)
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -28,51 +28,55 @@ State: release `BreakDataIntoLaps_2026_12_27` is a breaking change: optional inp
 
 ## Commands
 For Claude's runs, skill `matlab-from-claude` first; see Gotchas for what the demo changes.
-- Demo: `script_demo_Laps` in the repo root. It also installs the dependencies and sets the path, so it comes first in a new MATLAB session. (from script_demo_Laps.m:344-350)
-- One test: `script_test_fcn_Laps_<name>`, one script for each of the 10 functions. (from Functions/)
-- All tests and the release check: `fcn_DebugTools_testRepoForRelease('_Laps_', 999999)` from the repo root, after the demo. It only prints test results and does not stop at a failure, so read them. (from script_demo_Laps.m:355-361; `fcn_DebugTools_testRepoForRelease.m`:446-465 in the installed DebugTools)
-- Rebuild or batch command: none found.
+- Demo: `script_demo_Laps` in the repo root. It also installs the dependencies and sets the path, so it comes first in a new MATLAB session; then it opens the demo menu. Without a person: `setenv('MATLABFLAG_LAPS_DEMO_MENU_RESPONSES','1|2|3|4|5|6|q')` first. (from script_demo_Laps.m, "The demo menu")
+- One test: `script_test_fcn_Laps_<name>`, one script for each of the 13 functions. (from Functions/)
+- All tests and the release check: `fcn_DebugTools_testRepoForRelease('_Laps_', 999999)` from the repo root, after the demo. It does not stop at a failure: read its last lines, "TEST RESULTS". (from script_demo_Laps.m, "Check if repo is ready for release")
+- Rebuild or batch command: none.
 
 ## Layout (only what differs from the profile's standard)
-- `Data/`: only a template README; the sample paths are made in code by `fcn_Laps_fillSampleLaps`. (from Data/README_DATA.md and Functions/fcn_Laps_fillSampleLaps.m)
+- `Data/`: no data files; the sample paths are made in code by `fcn_Laps_fillSampleLaps`. (from Data/README_DATA.md)
+- `DemoScripts/`: six demos played as panels, each with `Documents/Documentation_Laps_DemoExplanation_<topic>.md`. (from script_demo_Laps.m, `demoList`)
+- Documents about the code are named `Documentation_Laps_...`, after the short name, as the template does. (from Documents/)
 - `Utilities/`: made by the demo, git-ignored, one folder per installed library. Never edit it. (from .gitignore:35)
-- `dependencies.json`: written by RepoCensus, not by hand. (from commit fea6c32)
+- `dependencies.json`: first written by RepoCensus (commit fea6c32), now by hand: only PathClass, the one library this repo's code calls.
 
 ## Single sources ("one list in one place")
-- Repo settings, path folders and the dependencies the demo installs: "Settings for this repo (EDIT HERE)" in the demo. (from script_demo_Laps.m:288-319)
-- Settings for installed libraries: the second "EDIT HERE" section, empty since 2026-12-27. (from script_demo_Laps.m:322)
+- Repo settings and path folders: "Settings for this repo (EDIT HERE)" in the demo. (from script_demo_Laps.m)
+- Dependencies: `dependencies.json`. The list of demos: `demoList` (EDIT HERE) in the demo. (from script_demo_Laps.m)
+- Release notes: `Documents/Documentation_Laps_ReleaseNotes.md`; the README and the demo's revision history only point to it.
+- `fcn_Laps_demoPanels`, `fcn_Laps_demoMenu`, `fcn_Laps_demoIcon` and their tests are renamed copies from Errata_MATLAB_Templates: a fix goes to that repo first.
 - Zone detection and lap matching: `fcn_Laps_breakDataIntoLapIndices`; `fcn_Laps_breakDataIntoLaps` only slices the path by its indices. (from fcn_Laps_breakDataIntoLaps.m:14-18)
-- Zone formats (point or segment) and the 3D-to-2D flattening: `fcn_Laps_checkZoneType`. (from fcn_Laps_checkZoneType.m:174-225)
-- Install code: the "IVSG BOOTSTRAP" block is copied verbatim from Errata_MATLAB_Templates; never edit it here. (from script_demo_Laps.m:672-677)   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+- Zone formats (point or segment) and the 3D-to-2D flattening: `fcn_Laps_checkZoneType`. (from its "Main code")
+- Install code: the "IVSG BOOTSTRAP" block is copied verbatim from Errata_MATLAB_Templates; never edit it here. (from the first lines of that block)   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-- Units and frame: any flat X-Y frame in any one unit, as long as the zones use the same. (D003) The sample laps and the demo are in meters. (from fcn_Laps_fillSampleLaps.m:243-244 and 679-680)
+- Units and frame: any flat X-Y frame in any one unit, as long as the zones use the same. (D003) The sample laps and the demos are in meters. (from fcn_Laps_fillSampleLaps.m)
 - Coordinates: columns [X Y] or [X Y Z]; laps are found from X and Y only, and Z is kept in the outputs. (from fcn_Laps_breakDataIntoLaps.m:58-63)
 - Point zone: `[radius num_points X Y]`; radius and num_points are greater than zero, and points must be strictly inside the radius. (from fcn_Laps_breakDataIntoLaps.m:28-32, fcn_Laps_checkZoneType.m)
-- Segment zone: `[X_start Y_start; X_end Y_end]`; a crossing counts only in one direction: seen along the path's travel, the segment starts on the right and ends on the left. (from fcn_Laps_findSegmentZoneStartStop.m:25-29 and 268)
-- Optional inputs are Name=Value (`EndZone`, `ExcursionZone`, `MinPointsInZone`, `PlotStyle`, `FigNum`), always written in full. `FigNum=-1` is fast mode. (from README.md:315-330, checked in the arguments blocks)
-- MATLAB: tested release R2025b; needs R2021a or later. (from script_demo_Laps.m:298 and README.md:114)
+- Segment zone: `[X_start Y_start; X_end Y_end]`; a crossing counts only in one direction: seen along the path's travel, the segment starts on the right and ends on the left. (from the header of fcn_Laps_findSegmentZoneStartStop.m)
+- Optional inputs are Name=Value (`EndZone`, `ExcursionZone`, `MinPointsInZone`, `PlotStyle`, `FigNum`), always written in full. `FigNum=-1` is fast mode. (from README.md, "Calling Convention", checked in the arguments blocks)
+- Inputs are checked with MATLAB's own functions, each error with its own ID, `Laps:<function>:<what>`. (from Functions/)
+- MATLAB: tested release R2025b; needs R2021a or later. (from `ExpectedRelease` in script_demo_Laps.m, and README.md, "Installation")
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- Errata_Tutorials_DebugTools: input checks, debug printing, the installer and the release check. (from Functions/ and Installer/)
-- PathPlanning_PathTools_PathClassLibrary: `fcn_Path_findProjectionHitOntoPath` finds segment crossings; `fcn_Path_fillRandomPathsAboutPath` makes the sample laps. (from fcn_Laps_findSegmentZoneStartStop.m:237, fcn_Laps_fillSampleLaps.m:253)
-- Errata_MATLAB_Templates: the source of the bootstrap block. (from script_demo_Laps.m:673)
+- Errata_Tutorials_DebugTools: the installer and the release check only; the functions here do not call it. (from Installer/ and a search of Functions/)
+- PathPlanning_PathTools_PathClassLibrary: `fcn_Path_findProjectionHitOntoPath` finds segment crossings; `fcn_Path_fillRandomPathsAboutPath` makes the sample laps. (from fcn_Laps_findSegmentZoneStartStop.m, fcn_Laps_fillSampleLaps.m)
+- Errata_MATLAB_Templates: the source of the bootstrap block, the demo functions and the rules for demos. (from script_demo_Laps.m)
 - Repos that use this one: not known here; RepoCensus was asked (W007).
 
 ## Glossary
-- Lap: the points from a start zone to the next end zone, both ends included. (from README.md:382)
-- Zone: a place that triggers a condition, either a point zone (circle) or a segment zone (line). (from README.md:360-372)
-- Excursion zone: a zone that must be reached after the start before an end counts. (from README.md:378)
-- Entry, exit: the path before the first lap and after the last one; with no laps, the entry is the whole path. (from fcn_Laps_breakDataIntoLaps.m:103-110)
-- Fast mode: `FigNum=-1`, no input checks by the called function, no debugging, no plots. (from README.md:323)
+- Lap: the points from a start zone to the next end zone, both ends included. (from README.md, "Definition of Endpoints")
+- Zone: a place that triggers a condition, either a point zone (circle) or a segment zone (line). (from the same section)
+- Excursion zone: a zone that must be reached after the start before an end counts. (from the same section)
+- Entry, exit: the path before the first lap and after the last one; with no laps, the entry is the whole path. (from the header of fcn_Laps_breakDataIntoLaps.m)
+- Fast mode: `FigNum=-1`, no input checks by the called function, no debugging, no plots. (from README.md, "Calling Convention")
 
 ## Gotchas
-- Running the demo changes files: the installer deletes a library folder in `Utilities/` that is not the latest release, downloads the new one, and may copy itself over the tracked `Installer/fcn_DebugTools_autoInstallRepos.m`. (from Installer/fcn_DebugTools_autoInstallRepos.m:514, 532, 583)
-- The demo waits for a key press (`pause`) on any MATLAB release other than R2025b, or if the repo's path has a space or a minus sign; an unattended run would hang there. (from script_demo_Laps.m:891-923)
-- The demo also changes the current folder, sets the `MATLABFLAG_LAPS_...` environment variables, and clears global `FLAG_*` variables. (from script_demo_Laps.m:286, 849, 880-881)
-- `fcn_Laps_fillSampleLaps` calls `rng(123)`, which resets the caller's random numbers. (from fcn_Laps_fillSampleLaps.m:237)
-- Consecutive laps share points when the start and end zones are the same: replicate data, on purpose. (from README.md:382)
-- The zone type is always checked, even in fast mode, so DebugTools is needed there too. (from fcn_Laps_checkZoneType.m:174-211)
-- DebugTools' input types `positive_...` accept zero; use `strictlypositive_...` where zero is wrong. (B001)
+- Running the demo changes files: the installer deletes a library folder in `Utilities/` that is not the latest release, downloads the new one, and may copy itself over the tracked `Installer/fcn_DebugTools_autoInstallRepos.m`. (from the `rmdir`, `websave` and `copyfile` calls in Installer/fcn_DebugTools_autoInstallRepos.m)
+- The demo waits for a key press on any MATLAB release other than R2025b, or if the repo's path has a space or a minus sign; under `matlab -batch` it goes on by itself. (from `fcn_INTERNAL_waitForKey` in script_demo_Laps.m)
+- The demo also changes the current folder, sets the `MATLABFLAG_LAPS_...` environment variables, clears global `FLAG_*` variables, and takes folders off the path that hide this repo's functions. (from the bootstrap block in script_demo_Laps.m)
+- `fcn_Laps_fillSampleLaps` calls `rng(123)`, which resets the caller's random numbers. (from fcn_Laps_fillSampleLaps.m)
+- Consecutive laps share points when the start and end zones are the same: replicate data, on purpose. (from README.md, "Definition of Endpoints")
+- DebugTools' input types `positive_...` accept zero. (B001)
 - Git leaves the line endings of `Functions/fcn_Laps_breakDataIntoLaps.m` alone (`git ls-files --eol` shows `-text`), so an editor that changes them makes a whole-file diff; the cause was not found.

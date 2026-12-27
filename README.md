@@ -29,7 +29,7 @@ Search for this, and you will find!
   </p>
 </p>
 
-IVSG template: README v1.0 (2026-11-29)
+IVSG template: README v1.1 (2026-12-12)
 
 ***
 
@@ -57,6 +57,7 @@ IVSG template: README v1.0 (2026-11-29)
             <li><a href="#fcn_laps_plotzonedefinition">fcn_Laps_plotZoneDefinition - Plots zone definitions of either type</a></li>
             <li><a href="#fcn_laps_plotpointzonedefinition">fcn_Laps_plotPointZoneDefinition - Plots a point zone</a></li>
             <li><a href="#fcn_laps_plotsegmentzonedefinition">fcn_Laps_plotSegmentZoneDefinition - Plots a segment zone</a></li>
+            <li><a href="#fcn_laps_demopanels-fcn_laps_demomenu-and-fcn_laps_demoicon">fcn_Laps_demoPanels, fcn_Laps_demoMenu and fcn_Laps_demoIcon - Run the demos</a></li>
           </ul>
         </li>
         <li><a href="#core-functions">Core Functions</a>
@@ -119,9 +120,9 @@ To get a local copy up and running follow these simple steps.
    git clone https://github.com/ivsg-psu/FeatureExtraction_DataClean_BreakDataIntoLaps
    ```
 
-3. Run the main script in the root of the folder, script_demo_Laps.m. The first time it runs, it downloads the latest release of each required library from GitHub, unzips each into its own folder under ./Utilities, and adds those folders to the MATLAB path. The dependencies are no longer included in this repo, so an internet connection is needed for this first run. On later runs, or if the computer is offline, the libraries already in ./Utilities are used. To force a fresh install, delete the Utilities folder and run script_demo_Laps again.
+3. Run the main script in the root of the folder, script_demo_Laps.m. The first time it runs, it downloads the latest release of each required library from GitHub, unzips each into its own folder under ./Utilities, and adds those folders to the MATLAB path. The dependencies are not included in this repo, so an internet connection is needed for this first run. On later runs, or if the computer is offline, the newest release of each library already in ./Utilities is used; if one is missing, the installer stops and lists every missing library. Each start also takes off the MATLAB path, for that session only, any folders that could hide this repo's functions. To force a fresh install, delete the Utilities folder and run script_demo_Laps again.
 
-4. Confirm it works! If the code works, script_demo_Laps should run without errors. This script produces numerous example images such as those in this README file.
+4. Confirm it works! If the code works, script_demo_Laps starts without errors, then opens a menu of demos in its own window. Click a demo (or type its number) to watch it: it plays as panels, with buttons along the bottom to step back and forward, pause, change speed, and close. Press Enter in the menu to run the next demo not yet shown; close the menu with its cross button or q.
 
 <a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
 
@@ -132,12 +133,14 @@ To get a local copy up and running follow these simple steps.
 
 The following are the top level directories within the repository:
 <ul>
+ <li>/DemoScripts folder: Demo scripts, named script_demo_Laps_&lt;topic&gt;, that show the functions at work, each as panels a reader can step through; the menu of script_demo_Laps runs them. Each has an explanation file, Documents/Documentation_Laps_DemoExplanation_&lt;topic&gt;.md.</li>
  <li>/Data folder: Placeholder for data files used by the library (currently holds only a template README).</li>
- <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository, and the release checklist.</li>
+ <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository, the explanation of each demo, the release notes, and an older release checklist.</li>
  <li>/Functions folder: All functions of the Laps library, each with an associated test script.</li>
- <li>/Images folder: Images used in this README.</li>
+ <li>/Images folder: Images used in this README and in /Documents, each named after its use. Rules: Images/README_IMAGES.md.</li>
  <li>/Installer folder: The installer function that script_demo_Laps uses to download and install the dependencies.</li>
- <li>/Utilities folder: Created by the installer on the first run of script_demo_Laps. Holds the dependencies, one folder per library, named by library and release date (for example, ./Utilities/DebugTools_2026_11_17). This folder is not part of the repo.</li>
+ <li>/LargeData folder: Data files too large for GitHub, if there are any. Not part of the repo (it is in .gitignore).</li>
+ <li>/Utilities folder: Created by the installer on the first run of script_demo_Laps. Holds the dependencies, one folder per library, named by library and release date (for example, ./Utilities/DebugTools_2026_12_24). Not part of the repo (it is in .gitignore).</li>
 </ul>
 
 <a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
@@ -146,13 +149,13 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-The following libraries are downloaded and installed automatically by script_demo_Laps (see <a href="#installation">Installation</a>):
-
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions.
+The repos this repo uses directly are listed in dependencies.json at the repo root. script_demo_Laps downloads and installs them, and what they need themselves, into ./Utilities (see <a href="#installation">Installation</a>):
 
 * [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - The PathClassLibrary contains tools used to find intersections of the data with particular line segments, which is used to find start/end/excursion locations in the functions. It is also used to create the random sample laps.
 
-Each library is installed into its own folder under ./Utilities, named by library and release date. If you wish to put these libraries in different directories, the dependency list in script_demo_Laps.m can be modified, but the user will have to make these edits directly.
+The installer also installs [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools), which it uses for the folder setup. The functions of this repo do not call it.
+
+Each library is installed into its own folder under ./Utilities, named by library and release date.
 
 <a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
 
@@ -212,6 +215,14 @@ The function fcn_Laps_plotPointZoneDefinition plots a point zone, namely its cen
 #### fcn_Laps_plotSegmentZoneDefinition
 
 The function fcn_Laps_plotSegmentZoneDefinition plots a segment zone, namely the segment and an arrow showing the direction in which it must be crossed, allowing user-defined colors. This function is mostly used to support fcn_Laps_plotZoneDefinition.m.
+
+<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+
+***
+
+#### fcn_Laps_demoPanels, fcn_Laps_demoMenu and fcn_Laps_demoIcon
+
+These three run the demos. The function fcn_Laps_demoPanels plays a demo as a list of panels in one figure, with a control strip along the bottom. The function fcn_Laps_demoMenu shows the menu of demos. The function fcn_Laps_demoIcon draws the icons on their buttons. They are copies from the IVSG template, renamed for this repo.
 
 <a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
 
@@ -335,13 +346,13 @@ Option names are always checked, even in fast mode. Note that MATLAB matches opt
 
 ### Examples
 
-1. Run the main script to set up the workspace and demonstrate main outputs, including the figures included here:
+1. Run the main script to set up the workspace, and choose a demo from its menu:
 
    ```matlab
    script_demo_Laps
    ```
 
-    This exercises the main function of this code.
+    Each demo has an explanation file in /Documents, for example [Documentation_Laps_DemoExplanation_breakIntoLaps.md](Documents/Documentation_Laps_DemoExplanation_breakIntoLaps.md).
 
 2. After running the main script to install the dependencies and set the MATLAB path, the following breaks one of the sample data sets into laps and plots the result:
 
@@ -404,71 +415,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Release notes
 
-Releases are listed newest first. Each release is installed from GitHub; old zip files of the code are no longer kept in the repo.
-
-### 2026_12_27: Name=Value inputs (breaking change)
-
-* BREAKING: optional inputs are now Name=Value pairs (EndZone, ExcursionZone, MinPointsInZone, PlotStyle, FigNum). Positional optional inputs no longer work. Requires MATLAB R2021a or later. This repo is the pilot for the other IVSG libraries. An old call such as
-
-  ```matlab
-  laps = fcn_Laps_breakDataIntoLaps(inputPath, startZone, endZone, [], 1);
-  ```
-
-  is now written
-
-  ```matlab
-  laps = fcn_Laps_breakDataIntoLaps(inputPath, startZone, EndZone=endZone, FigNum=1);
-  ```
-
-* The demo no longer installs GetUserInputPath and PlotRoad, which the library does not use.
-* Plots made by fcn_Laps_plotLapsXY no longer label the axes in meters, since the path can be in any unit of length.
-* Fixed: a point zone with a radius of 0, or with 0 points, was accepted. Both now give an error.
-* Wrong inputs are now tested, and the help texts state the units and the lap boundaries.
-* Fast mode is FigNum=-1. Input checks can also be turned off with the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
-* README updated: dependencies are installed from GitHub rather than included in the repo; corrected zone formats and lap boundaries; added calling convention and release notes.
-* Moved to IVSG template v1.2: the demo script's settings are in "EDIT HERE" sections and its install code is the verbatim "IVSG BOOTSTRAP" block, which also lists the dependencies before installing. Any MATLAB release other than R2025b gets a warning.
-* Removed the Releases folder of 2023 zip files: releases are installed from GitHub only.
-
-### 2026_11_18 (released under the name BreakDataIntoLaps_2025_11_18)
-
-* fcn_Laps_breakDataIntoLaps now calls fcn_Laps_breakDataIntoLapIndices (about 400 duplicated lines removed). N x 3 paths now work with point zones.
-* When no laps are found, fcn_Laps_breakDataIntoLapIndices returns the whole path as the entry.
-* Plotting functions plot into the current figure when no FigNum is given, and accept row cell arrays. Legends are labeled.
-* Fixed: excursion-zone check, debug-mode crash in segment zones, demo zone centers. Tests tightened, including true 3D tests.
-
-### 2026_02_10
-
-* Added release-readiness check to script_demo_Laps; removed script_test_all_functions.
-
-### 2025_11_21
-
-* Standardized revision lists; renamed fig_num to figNum throughout.
-
-### 2025_11_13
-
-* Updated header flags for fast checking.
-
-### 2025_11_12
-
-* Installer now uses fcn_DebugTools_autoInstallRepos.
-* Removed clc/clear all from scripts; README cleanup.
-
-### 2025_07_04
-
-* Inputs changed from traversals to paths (cell arrays of paths).
-* Plotting and assertion cleanup across tests; PathClass dependency updated.
-
-### 2025_04_25
-
-* Global debug and input-check flags; fast mode (-1) and no-plot tests in all test scripts; PlotRoad dependency added.
-
-### 2023_02_08 and 2023_02_01
-
-* Web-based installs (zip files in a Releases folder, since removed).
-
-### 2022
-
-* Initial development: point and segment zones, excursion zones, index-based output.
+The notes of every release are in [Documents/Documentation_Laps_ReleaseNotes.md](Documents/Documentation_Laps_ReleaseNotes.md). Release BreakDataIntoLaps_2026_12_27 changed how optional inputs are given (Name=Value): that file shows how to change old calls.
 
 <a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
 

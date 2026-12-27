@@ -72,10 +72,8 @@ function [zone_start_indices, zone_end_indices] = ...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Path_findProjectionHitOntoPath
 %      fcn_Laps_plotZoneDefinition
-%      fcn_DebugTools_debugPrintStringToNCharacters
 %
 % EXAMPLES:
 %
@@ -84,6 +82,8 @@ function [zone_start_indices, zone_end_indices] = ...
 %
 % This function was written on 2022_07_12 by S. Brennan
 % Questions or comments? sbrennan@psu.edu 
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -124,6 +124,11 @@ function [zone_start_indices, zone_end_indices] = ...
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_Laps_findSegmentZoneStartStop
 %   % * Header states the units; no change to the code
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Debug tables no longer need DebugTools
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
 
 % TO-DO:
 %
@@ -191,10 +196,18 @@ if 0==flag_max_speed
         % arguments block above
 
         % Check the query_path input, 2 or 3 columns, 1 or more rows
-        fcn_DebugTools_checkInputsToFunctions(query_path, '2or3column_of_numbers',[1 2]);
+        if ~isnumeric(query_path) || ~ismatrix(query_path) || ~any(size(query_path,2)==[2 3]) || ...
+                size(query_path,1)<1 || any(isnan(query_path(:)))
+            error('Laps:findSegmentZoneStartStop:badPath', ...
+                'query_path must be an N x 2 or N x 3 matrix of points, with N of at least 1 and no NaN.');
+        end
 
         % Check the segment_definition input, 2 or 3 columns, 2 rows
-        fcn_DebugTools_checkInputsToFunctions(segment_definition, '2or3column_of_numbers',[2 2]);
+        if ~isnumeric(segment_definition) || ~ismatrix(segment_definition) || size(segment_definition,1)~=2 || ...
+                ~any(size(segment_definition,2)==[2 3]) || any(isnan(segment_definition(:)))
+            error('Laps:findSegmentZoneStartStop:badSegment', ...
+                'segment_definition must be a 2 x 2 or 2 x 3 matrix [start point; end point], with no NaN.');
+        end
 
     end
 end
@@ -309,10 +322,14 @@ end % Ends if check to see if zones are empty
 if flag_do_plots
     
     % Prep the figure for plotting
-    temp_h = figure(figNum);
-    flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
-        flag_rescale_axis = 1;
+    % Prep the axes. Every plotting call below is given the axes handle,
+    % so nothing can land in another figure, even if MATLAB makes another
+    % figure current part way through (it can, in hidden runs)
+    figHandle = figure(figNum);
+    flag_rescale_axis = isempty(get(figHandle,'Children'));
+    axesHandle = get(figHandle,'CurrentAxes');
+    if isempty(axesHandle)
+        axesHandle = axes('Parent',figHandle);
     end
 
     % Is this 2D or 3D?
@@ -357,23 +374,23 @@ if flag_do_plots
         stretched_max_vertexValues = max_valuesInPlot + percent_larger.*axis_range;
         axesTogether = [stretched_min_vertexValues; stretched_max_vertexValues];
         newAxis = reshape(axesTogether, 1, []);
-        axis(newAxis);
+        axis(axesHandle,newAxis);
 
     end
-    goodAxis = axis;
+    goodAxis = axis(axesHandle);
 
     % Check to see if hold is already on. If it is not, set a flag to turn it
     % off after this function is over so it doesn't affect future plotting
     flag_shut_hold_off = 0;
-    if ~ishold
+    if ~ishold(axesHandle)
         flag_shut_hold_off = 1;
-        hold on
+        hold(axesHandle,'on');
     end
 
-    grid on;
+    grid(axesHandle,'on');
 
     % Plot the query path in blue dots
-    plot(query_path(:,1),query_path(:,2),'b.-','Markersize',10,'LineWidth',3,'MarkerSize',20, 'DisplayName','Path');
+    plot(axesHandle,query_path(:,1),query_path(:,2),'b.-','Markersize',10,'LineWidth',3,'MarkerSize',20, 'DisplayName','Path');
     
     % Plot the zone segment in green
     h1 = fcn_Laps_plotZoneDefinition(segment_definition,PlotStyle='g-',FigNum=figNum);
@@ -386,7 +403,7 @@ if flag_do_plots
             % Plot the zone
             data_to_plot = query_path(...
                 zone_start_indices(ith_zone,1):zone_end_indices(ith_zone,1),:);
-            h_fig = plot(data_to_plot(:,1),data_to_plot(:,2),'o-','Markersize',15,'Linewidth',3,'DisplayName',sprintf('Points in Zone, lap %.0f',ith_zone));
+            h_fig = plot(axesHandle,data_to_plot(:,1),data_to_plot(:,2),'o-','Markersize',15,'Linewidth',3,'DisplayName',sprintf('Points in Zone, lap %.0f',ith_zone));
             color_value = get(h_fig,'Color'); %#ok<NASGU>
           
 
@@ -394,14 +411,14 @@ if flag_do_plots
         end
     end
         
-    legend
+    legend(axesHandle);
 
-    axis(goodAxis);
-    axis equal
+    axis(axesHandle,goodAxis);
+    axis(axesHandle,'equal');
 
     % Shut the hold off?
     if flag_shut_hold_off
-        hold off;
+        hold(axesHandle,'off');
     end
     
 end
@@ -432,15 +449,15 @@ N_chars = 25;
 
 % Print the header
 header_1_str = sprintf('%s','Intersection #');
-fixed_header_1_str = fcn_DebugTools_debugPrintStringToNCharacters(header_1_str,N_chars);
+fixed_header_1_str = fcn_INTERNAL_padToWidth(header_1_str,N_chars);
 header_2_str = sprintf('%s','s-coord along segment');
-fixed_header_2_str = fcn_DebugTools_debugPrintStringToNCharacters(header_2_str,N_chars);
+fixed_header_2_str = fcn_INTERNAL_padToWidth(header_2_str,N_chars);
 header_3_str = sprintf('%s','Location X');
-fixed_header_3_str = fcn_DebugTools_debugPrintStringToNCharacters(header_3_str,N_chars);
+fixed_header_3_str = fcn_INTERNAL_padToWidth(header_3_str,N_chars);
 header_4_str = sprintf('%s','Location Y');
-fixed_header_4_str = fcn_DebugTools_debugPrintStringToNCharacters(header_4_str,N_chars);
+fixed_header_4_str = fcn_INTERNAL_padToWidth(header_4_str,N_chars);
 header_5_str = sprintf('%s','Path segment hit');
-fixed_header_5_str = fcn_DebugTools_debugPrintStringToNCharacters(header_5_str,N_chars);
+fixed_header_5_str = fcn_INTERNAL_padToWidth(header_5_str,N_chars);
 
 fprintf(1,'\n\n%s %s %s %s %s\n',...
     fixed_header_1_str,...
@@ -453,15 +470,15 @@ fprintf(1,'\n\n%s %s %s %s %s\n',...
 if ~isempty(distances)
     for ith_intersection =1:length(distances(:,1))
         results_1_str = sprintf('%.0d',ith_intersection);
-        fixed_results_1_str = fcn_DebugTools_debugPrintStringToNCharacters(results_1_str,N_chars);
+        fixed_results_1_str = fcn_INTERNAL_padToWidth(results_1_str,N_chars);
         results_2_str = sprintf('%.2f',distances(ith_intersection,1));
-        fixed_results_2_str = fcn_DebugTools_debugPrintStringToNCharacters(results_2_str,N_chars);
+        fixed_results_2_str = fcn_INTERNAL_padToWidth(results_2_str,N_chars);
         results_3_str = sprintf('%.2f',location(ith_intersection,1));
-        fixed_results_3_str = fcn_DebugTools_debugPrintStringToNCharacters(results_3_str,N_chars);
+        fixed_results_3_str = fcn_INTERNAL_padToWidth(results_3_str,N_chars);
         results_4_str = sprintf('%.2f',location(ith_intersection,2));
-        fixed_results_4_str = fcn_DebugTools_debugPrintStringToNCharacters(results_4_str,N_chars);
+        fixed_results_4_str = fcn_INTERNAL_padToWidth(results_4_str,N_chars);
         results_5_str = sprintf('%.0d',segment_number(ith_intersection));
-        fixed_results_5_str = fcn_DebugTools_debugPrintStringToNCharacters(results_5_str,N_chars);
+        fixed_results_5_str = fcn_INTERNAL_padToWidth(results_5_str,N_chars);
 
         fprintf(1,'%s %s %s %s %s\n',...
             fixed_results_1_str,...
@@ -480,3 +497,10 @@ end % Ends function
 function result = INTERNAL_crossProduct(v,w)
 result = v(:,1).*w(:,2)-v(:,2).*w(:,1);
 end
+
+%% fcn_INTERNAL_padToWidth
+function paddedText = fcn_INTERNAL_padToWidth(inputText, numCharacters)
+% Cuts the text, or fills it with spaces, to exactly numCharacters, so the
+% columns of a debug table line up
+paddedText = sprintf('%-*s', numCharacters, inputText(1:min(end,numCharacters)));
+end % Ends fcn_INTERNAL_padToWidth

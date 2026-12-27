@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_checkZoneType.m
 % tests fcn_Laps_checkZoneType.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
 
 % REVISION HISTORY:
 %
@@ -24,6 +26,8 @@
 % - In script_test_fcn_Laps_checkZoneType
 %   % * Added tests 20001 (3D zones) and 20002 (wrong zones), which were
 %   %   % only listed under Fail conditions and never ran
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
 
 % TO-DO:
 %
@@ -57,14 +61,14 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Multiple laps');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 zoneDefinition = [2 3 0 0]; % Radius of 2, 3 points, centered at 0 0
 [flag_start_is_a_point_type, output_start_zone_definition] = ...
     fcn_Laps_checkZoneType(zoneDefinition, 'start_definition', FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure its type is correct
 assert(isequal(1,flag_start_is_a_point_type))
@@ -72,21 +76,21 @@ assert(isequal(1,flag_start_is_a_point_type))
 % Make sure the output is correct
 assert(isequal(output_start_zone_definition,[2 3 0 0]))
 
-% Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+% This function plots nothing, so the figure stays without axes
+assert(isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Standard call for segment-type
 figNum = 10002;
 titleString = sprintf('DEMO case: Standard call for segment-type');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 zoneDefinition = [2 3; 0 0]; % starts at 2 3, ends at 0 0
 [flag_start_is_a_point_type, output_start_zone_definition] = ...
     fcn_Laps_checkZoneType(zoneDefinition, 'start_definition', FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure its type is correct
 assert(isequal(0,flag_start_is_a_point_type))
@@ -94,8 +98,8 @@ assert(isequal(0,flag_start_is_a_point_type))
 % Make sure the output is correct
 assert(isequal(output_start_zone_definition,[2 3; 0 0]))
 
-% Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+% This function plots nothing, so the figure stays without axes
+assert(isempty(findobj(figHandle,'Type','axes')));
 
 %% Test cases start here. These are very simple, usually trivial
 % Figures start with 2
