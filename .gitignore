@@ -39,3 +39,10 @@ LargeData/
 
 # Office lock files
 ~$*
+
+# --- Claude_BrennanStarterKit (core) ---
+# Personal Claude notes and settings for this repo (one per computer and person)
+CLAUDE.local.md
+.claude/settings.local.json
+# Permission-prompt log (KIT-D048): commands as typed, kept on this computer
+Documents/Claude/permission_requests.tsv
