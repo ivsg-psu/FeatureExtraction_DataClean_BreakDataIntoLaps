@@ -1,5 +1,5 @@
 # Work queue: BreakDataIntoLaps   (updated 2026-12-27)
-Next IDs: Q010 · S001 · W010 · D011 · T002 · B002 · L001 · R001
+Next IDs: Q010 · S001 · W011 · D011 · T002 · B002 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -13,7 +13,7 @@ Next IDs: Q010 · S001 · W010 · D011 · T002 · B002 · L001 · R001
 - **Panels**: the steps a demo is shown in, in one figure with buttons to go back and forward (template v1.6 and later).
 
 ## Priorities
-*As of: 2026-12-27 05:09*
+*As of: 2026-12-27 10:53*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The Name=Value change is released, with the repo on the current template
@@ -30,10 +30,10 @@ Next IDs: Q010 · S001 · W010 · D011 · T002 · B002 · L001 · R001
 - **Duration:** Claude 20 min after T001, Sean 20 min (both guesses)
 - **Can start:** now
 - **Waits on:** Sean's result for T001
-- **As of:** 2026-12-27 05:09
+- **As of:** 2026-12-27 10:53
 - **W-items:**
   - T001 (Sean, light): the six demos read well and look right (steps below)
-  - W001 (Claude, waiting): the new merge and release request is sent, in place of MRG1. Resumes when: T001 has a result
+  - W001 (Claude, waiting): the new merge and release request (MRG2) is sent; its draft is ready, outside the repo, with the Kit. Resumes when: T001 has a result
 
 ### #2 Users of the library meet no surprises after the Name=Value release
 *The release stops old calls that give optional inputs by position. Who makes such calls is not known here.*
@@ -80,6 +80,7 @@ Next IDs: Q010 · S001 · W010 · D011 · T002 · B002 · L001 · R001
 - W009 (someday), names: local variables with underscores (`start_zone_definition`, `lap_cellArrayOfPaths`) stay as they are; the naming rule C1 is a SHOULD, and new code follows it.
 
 ## Finished (newest first)
+- 2026-12-27 W010 The code meets the style skill's MUST rules, checked file by file: internal helpers named `fcn_INTERNAL_...`, every DEMO case explains its inputs and can be copied, every test script has all its sections, figure numbers are unique and in range (commit: see git log).
 - 2026-12-27 W008 The repo follows template v1.10: bootstrap v1.8, `dependencies.json`, six demos as panels with explanation files, the menu, axes handles, input checks with MATLAB's own functions, test scripts that check their own figure, release notes in their own file (commit: see git log).
 - 2026-12-27 B001 A point zone with a radius of 0 or with 0 points gives an error (commit dfd168f).
 - 2026-12-27 W002 The wrong-input and 3D cases of five test scripts run as tests (commit dfd168f).

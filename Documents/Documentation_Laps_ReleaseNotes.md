@@ -37,9 +37,9 @@
 * In hidden runs a plot could land in another figure. Every plotting call now names its axes.
 * Wrong inputs and 3D zones are now tested; before, those tests never ran. Five test cases that checked a plot never asked for one.
 
-**Known issues**
+**As before**
 
-* Zones given in 3D are flattened to 2D, with a warning.
+* Laps are found from X and Y only. A zone given in 3D is used as a 2D zone, with a warning.
 
 ## 2026_11_18 (released under the name BreakDataIntoLaps_2025_11_18)
 

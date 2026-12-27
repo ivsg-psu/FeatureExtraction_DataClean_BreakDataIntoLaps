@@ -26,6 +26,8 @@
 %   %   % Fail conditions and never ran
 %   % * Test script template v1.2: each case keeps its figure's handle and
 %   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
 
 % TO-DO:
 %
@@ -76,6 +78,11 @@ query_path = ...
 zone_center = [-0.02 0]; % Located at [0.02,0]
 zone_radius = 0.2;
 
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   zone_center: the center of the zone, [X Y]
+%   zone_radius: the radius of the zone, in the unit of the path
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -85,6 +92,7 @@ zone_radius = 0.2;
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -133,6 +141,11 @@ query_path = ...
 
 zone_center = [0 0]; % Located at [0,0]
 zone_radius = 0.2;   % Radius is 0.2
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   zone_center: the center of the zone, [X Y]
+%   zone_radius: the radius of the zone, in the unit of the path
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -142,6 +155,7 @@ zone_radius = 0.2;   % Radius is 0.2
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -179,6 +193,11 @@ query_path = ...
 
 zone_center = [0 0]; % Located at [0,0]
 zone_radius = 0.2;   % Radius is 0.2
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   zone_center: the center of the zone, [X Y]
+%   zone_radius: the radius of the zone, in the unit of the path
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -188,6 +207,7 @@ zone_radius = 0.2;   % Radius is 0.2
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -225,6 +245,11 @@ query_path = ...
 zone_center = [0.05 0]; % Located at [0.05,0]
 zone_radius = 0.23;
 
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   zone_center: the center of the zone, [X Y]
+%   zone_radius: the radius of the zone, in the unit of the path
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -234,6 +259,7 @@ zone_radius = 0.23;
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -253,7 +279,7 @@ assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 %% DEMO case: Returns nothing since there is only two points the path in the criteria. The third point is not strictly within the radius
-figNum = 10004;
+figNum = 10008;
 titleString = sprintf('DEMO case: Returns nothing since there is only two points the path in the criteria. The third point is not strictly within the radius');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figHandle = figure(figNum); clf(figHandle);
@@ -272,6 +298,11 @@ query_path = ...
 zone_center = [0 0]; % Located at [0,0]
 zone_radius = 0.2;
 
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   zone_center: the center of the zone, [X Y]
+%   zone_radius: the radius of the zone, in the unit of the path
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -281,6 +312,7 @@ zone_radius = 0.2;
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -326,6 +358,12 @@ zone_radius = 0.23;
 
 zone_num_points = 2;
 
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   zone_center: the center of the zone, [X Y]
+%   zone_radius: the radius of the zone, in the unit of the path
+%   MinPointsInZone: how many points in a row must be inside the zone (3 if omitted)
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -336,6 +374,7 @@ zone_num_points = 2;
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -387,6 +426,12 @@ zone_radius = 0.2;
 zone_num_points = 4;
 
 
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   zone_center: the center of the zone, [X Y]
+%   zone_radius: the radius of the zone, in the unit of the path
+%   MinPointsInZone: how many points in a row must be inside the zone (3 if omitted)
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -397,6 +442,7 @@ zone_num_points = 4;
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -436,6 +482,12 @@ zone_center = [0.05 0]; % Located at [0.05,0]
 zone_radius = 0.23;
 zone_num_points = 3;
 
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   zone_center: the center of the zone, [X Y]
+%   zone_radius: the radius of the zone, in the unit of the path
+%   MinPointsInZone: how many points in a row must be inside the zone (3 if omitted)
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     fcn_Laps_findPointZoneStartStopAndMinimum(...
         query_path,...
@@ -446,6 +498,7 @@ zone_num_points = 3;
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));

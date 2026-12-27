@@ -24,6 +24,9 @@
 % - In script_test_fcn_Laps_fillSampleLaps
 %   % * Test script template v1.2: each case keeps its figure's handle and
 %   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
+%   % * Added test 20001
 
 % TO-DO:
 %
@@ -60,10 +63,13 @@ figHandle = figure(figNum); clf(figHandle);
 
 
 % Call the function to fill in an array of "path" type
+% The call, exactly as you would type it:
+%   FigNum: the figure to plot into (omit it for no plot)
 laps_array = fcn_Laps_fillSampleLaps(FigNum=figNum);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 assert(iscell(laps_array));
 % Check variable types
 assert(iscell(laps_array));
@@ -76,6 +82,27 @@ assert(isequal(Nlaps,length(laps_array)));
 
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% Test cases start here. These are very simple, usually trivial
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: the sample paths are the same every time, and are good paths
+figNum = 20001;
+titleString = sprintf('TEST case: the sample paths are the same every time, and are good paths');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1);
+sampleLapsAgain = fcn_Laps_fillSampleLaps(FigNum=-1);
+assert(isequal(sampleLaps,sampleLapsAgain));
+assert(isequal(size(sampleLaps),[9 1]));
+for ith_path = 1:length(sampleLaps)
+    assert(size(sampleLaps{ith_path},2)==2);
+    assert(size(sampleLaps{ith_path},1)>=2);
+    assert(all(isfinite(sampleLaps{ith_path}),'all'));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

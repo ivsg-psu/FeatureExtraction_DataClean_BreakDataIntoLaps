@@ -28,6 +28,8 @@
 %   %   % only listed under Fail conditions and never ran
 %   % * Test script template v1.2: each case keeps its figure's handle and
 %   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
 
 % TO-DO:
 %
@@ -65,11 +67,16 @@ figHandle = figure(figNum); clf(figHandle);
 
 
 zoneDefinition = [2 3 0 0]; % Radius of 2, 3 points, centered at 0 0
+% The call, exactly as you would type it:
+%   zoneDefinition: the zone to check, defined above
+%   'start_definition': a name for the zone, used in error messages
+%   FigNum: not used for plotting; -1 is fast mode
 [flag_start_is_a_point_type, output_start_zone_definition] = ...
     fcn_Laps_checkZoneType(zoneDefinition, 'start_definition', FigNum=figNum);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Make sure its type is correct
 assert(isequal(1,flag_start_is_a_point_type))
 
@@ -87,11 +94,16 @@ figHandle = figure(figNum); clf(figHandle);
 
 
 zoneDefinition = [2 3; 0 0]; % starts at 2 3, ends at 0 0
+% The call, exactly as you would type it:
+%   zoneDefinition: the zone to check, defined above
+%   'start_definition': a name for the zone, used in error messages
+%   FigNum: not used for plotting; -1 is fast mode
 [flag_start_is_a_point_type, output_start_zone_definition] = ...
     fcn_Laps_checkZoneType(zoneDefinition, 'start_definition', FigNum=figNum);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Make sure its type is correct
 assert(isequal(0,flag_start_is_a_point_type))
 

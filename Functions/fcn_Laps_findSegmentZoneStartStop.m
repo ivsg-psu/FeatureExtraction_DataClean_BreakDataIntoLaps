@@ -129,6 +129,7 @@ function [zone_start_indices, zone_end_indices] = ...
 %   % * Debug tables no longer need DebugTools
 %   % * Every plotting call is given its axes handle
 %   % * Added the template version line (function v1.2)
+%   % * Internal functions renamed to the fcn_INTERNAL_ prefix
 
 % TO-DO:
 %
@@ -253,7 +254,7 @@ end
 
 % For debugging:
 if flag_do_debug
-    INTERNAL_print_results(distance, location, segment_numbers);
+    fcn_INTERNAL_printResults(distance, location, segment_numbers);
 end
 
 
@@ -278,7 +279,7 @@ if ~isempty(distance)
     
     % Make sure each of the intersections is crossed the correct way by
     % checking the cross product
-    cross_result_positive = INTERNAL_crossProduct(vectors_of_path_hits,ones(length(vectors_of_path_hits(:,1)),1)*segment_vector)>0;
+    cross_result_positive = fcn_INTERNAL_crossProduct(vectors_of_path_hits,ones(length(vectors_of_path_hits(:,1)),1)*segment_vector)>0;
     good_segment_numbers = segment_numbers(cross_result_positive);
     
     % Figure out which ones are possible repeats (end to end) by seeing
@@ -444,7 +445,9 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-function INTERNAL_print_results(distances,location,segment_number) 
+%% fcn_INTERNAL_printResults
+function fcn_INTERNAL_printResults(distances,location,segment_number)
+% Prints a table of the crossings found, for debugging
 N_chars = 25;
 
 % Print the header
@@ -491,12 +494,13 @@ if ~isempty(distances)
 else
     fprintf(1,'(no intersections detected)\n');
 end % Ends check to see if isempty
-end % Ends function
+end % Ends fcn_INTERNAL_printResults
 
-%% Calculate cross products
-function result = INTERNAL_crossProduct(v,w)
+%% fcn_INTERNAL_crossProduct
+function result = fcn_INTERNAL_crossProduct(v,w)
+% The cross product (its Z part) of each row of v with the same row of w
 result = v(:,1).*w(:,2)-v(:,2).*w(:,1);
-end
+end % Ends fcn_INTERNAL_crossProduct
 
 %% fcn_INTERNAL_padToWidth
 function paddedText = fcn_INTERNAL_padToWidth(inputText, numCharacters)

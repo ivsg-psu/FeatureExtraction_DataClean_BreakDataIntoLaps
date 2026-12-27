@@ -29,6 +29,11 @@
 %   % * Fail conditions now use data that exists
 %   % * Test script template v1.2: each case keeps its figure's handle and
 %   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
+%   % * Removed switched-off plotting blocks from the DEMO cases
+%   % * Demo 10009 checks the last point of each lap (it checked the first
+%   %   % one twice), and X and Y (it checked X only)
 
 % TO-DO:
 %
@@ -67,12 +72,19 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 9;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
 end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -84,6 +96,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -110,11 +123,6 @@ assert(isequal(293,max(cell_array_of_lap_indices{3})));
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
-% Plot the results
-if 1==0
-    figNum = 9901;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 %% DEMO case: show how a lap is missed if start zone is not big enough, 9th example data
 figNum = 10002;
@@ -125,12 +133,19 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 9;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
-start_definition = [6 3 0 0]; % Radius 10, 3 points must pass near [0,0]
+start_definition = [6 3 0 0]; % Radius 6, 3 points must pass near [0,0]
 end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -142,6 +157,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -165,11 +181,6 @@ assert(isequal(293,max(cell_array_of_lap_indices{2})));
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-% Plot the results
-if 1==0
-    figNum = 9902;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 %% DEMO case: show the use of segment definition, 9th example data
 figNum = 10003;
@@ -180,11 +191,18 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 9;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [10 0; -10 0]; % start at [10 0], end at [-10 0]
 end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
 excursion_definition = []; % empty
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -196,6 +214,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -221,11 +240,6 @@ assert(isequal(293,max(cell_array_of_lap_indices{3})));
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-% Plot the results
-if 1==0
-    figNum = 9903;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 
 %% DEMO case: call the function with 8th example data
@@ -237,12 +251,19 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 8;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [0 -10; 0 10]; % Line segment
 end_definition = [90 0; 110 0]; % Line segment
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -254,6 +275,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -279,11 +301,6 @@ assert(isequal(405,max(cell_array_of_lap_indices{3})));
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-% Plot the results
-if 1==0
-    figNum = 8801;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 %% DEMO case: call the function to show it operating, 8th data set
 figNum = 10005;
@@ -294,12 +311,19 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 8;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [0 10; 0 -10]; % Line segment, flipped direction
 end_definition = [90 0; 110 0]; % Line segment
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -311,6 +335,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -336,11 +361,6 @@ assert(isequal(405,max(cell_array_of_lap_indices{3})));
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-% Plot the results
-if 1==0
-    figNum = 8802;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 %% DEMO case: use a new set of laps data, 5th data set
 figNum = 10006;
@@ -351,12 +371,19 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 5;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [20 0; -20 0]; % Line segment
 end_definition = [-120 0; -80 0]; % Line segment
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -368,6 +395,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -393,11 +421,6 @@ assert(isequal(190,max(cell_array_of_lap_indices{3})));
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-% Plot the results
-if 1==0
-    figNum = 5501;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 %% DEMO case: call the function to show it gives nothing if line segments are backwards, 5th data set
 figNum = 10007;
@@ -408,12 +431,19 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 5;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [20 0; -20 0]; % Line segment
 end_definition = [ -80 0; -120 0;]; % Line segment
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -425,6 +455,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -445,11 +476,6 @@ assert(isequal(cell_array_of_entry_indices{1},(1:length(tempXYdata(:,1)))'));
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-% Plot the results
-if 1==0
-    figNum = 5502;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 %% DEMO case: use a new set of laps data, 6th data set
 figNum = 10008;
@@ -460,13 +486,20 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 6;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 % Call the function to show it operating
 start_definition = [20 0; -20 0]; % Line segment
 end_definition = [-120 0; -80 0]; % Line segment
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -478,6 +511,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -504,11 +538,6 @@ assert(isequal(334,max(cell_array_of_lap_indices{3})));
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
-% Plot the results
-if 1==0
-    figNum = 6601;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 %% DEMO case: call the function to show gives weird results if start overlaps path twice
 figNum = 10009;
@@ -519,12 +548,19 @@ figHandle = figure(figNum); clf(figHandle);
 dataSetNumber = 6;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [20 0; -20 0]; % Line segment
 end_definition = []; % empty
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [cell_array_of_lap_indices, ...
     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
     fcn_Laps_breakDataIntoLapIndices(...
@@ -536,6 +572,7 @@ excursion_definition = []; % empty
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cell_array_of_lap_indices));
 assert(iscell(cell_array_of_entry_indices));
@@ -551,25 +588,20 @@ assert(isequal(Nlaps,length(cell_array_of_exit_indices)));
 % Are the laps starting at expected points?
 for ith_lap = 1:Nlaps
     desiredStartPoint = [0 0];
-    actualStartPoint = tempXYdata(cell_array_of_lap_indices{ith_lap}(1,1));
+    actualStartPoint = tempXYdata(cell_array_of_lap_indices{ith_lap}(1),:);
     assert(20>=sum((desiredStartPoint-actualStartPoint).^2,2).^0.5);
 end
 
 % Are the laps ending at expected points?
 for ith_lap = 1:Nlaps
     desiredEndPoint = [0 0];
-    actualEndPoint = tempXYdata(cell_array_of_lap_indices{ith_lap}(1,1));
+    actualEndPoint = tempXYdata(cell_array_of_lap_indices{ith_lap}(end),:);
     assert(20>=sum((desiredEndPoint-actualEndPoint).^2,2).^0.5);
 end
 
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-% Plot the results
-if 1==0
-    figNum = 6602;
-    INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum);
-end
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -1373,66 +1405,6 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-
-function INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum)
-figure(figNum);
-clf
-
-% Make first subplot
-subplot(1,3,1);  
-axis square
-hold on;
-title('Laps');
-legend_text = {};
-    
-for ith_lap = 1:length(cell_array_of_lap_indices)
-    plot(tempXYdata(cell_array_of_lap_indices{ith_lap},1),tempXYdata(cell_array_of_lap_indices{ith_lap},2),'.-','Linewidth',3);
-    legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-end
-h_legend = legend(legend_text);
-set(h_legend,'AutoUpdate','off');
-temp1 = axis;
-
-% Make second subplot
-subplot(1,3,2);  
-axis square
-hold on;
-title('Entry');
-legend_text = {};
-    
-for ith_lap = 1:length(cell_array_of_entry_indices)
-    plot(tempXYdata(cell_array_of_entry_indices{ith_lap},1),tempXYdata(cell_array_of_entry_indices{ith_lap},2),'.-','Linewidth',3);
-    legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-end
-h_legend = legend(legend_text);
-set(h_legend,'AutoUpdate','off');
-temp2 = axis;
-
-% Make third subplot
-subplot(1,3,3);  
-axis square
-hold on;
-title('Exit');
-legend_text = {};
-    
-for ith_lap = 1:length(cell_array_of_exit_indices)
-    plot(tempXYdata(cell_array_of_exit_indices{ith_lap},1),tempXYdata(cell_array_of_exit_indices{ith_lap},2),'.-','Linewidth',3);
-    legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-end
-h_legend = legend(legend_text);
-set(h_legend,'AutoUpdate','off');
-temp3 = axis;
-
-% Set all axes to same value, maximum range
-max_axis = max([temp1; temp2; temp3]);
-min_axis = min([temp1; temp2; temp3]);
-good_axis = [min_axis(1) max_axis(2) min_axis(3) max_axis(4)];
-subplot(1,3,1); axis(good_axis);
-subplot(1,3,2); axis(good_axis);
-subplot(1,3,3); axis(good_axis);
-
-
-end
 
 %% fcn_INTERNAL_loadExampleData
 function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)

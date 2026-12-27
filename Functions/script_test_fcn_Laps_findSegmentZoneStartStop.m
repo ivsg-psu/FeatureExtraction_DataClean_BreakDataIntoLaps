@@ -26,6 +26,9 @@
 %   %   % cases were only listed under Fail conditions and never ran
 %   % * Test script template v1.2: each case keeps its figure's handle and
 %   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Added test 20003 (debug mode)
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
 
 % TO-DO:
 %
@@ -75,6 +78,10 @@ query_path = ...
     [full_steps 0.4*ones_full_steps];
 
 segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   segment_definition: the line to cross: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices] = ...
     fcn_Laps_findSegmentZoneStartStop(...
         query_path,...
@@ -83,6 +90,7 @@ segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -124,6 +132,10 @@ query_path = ...
     [full_steps 0.4*ones_full_steps];
 
 segment_definition = [0 0; 1 0]; % Starts at [0,0], ends at [1 0]
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   segment_definition: the line to cross: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices] = ...
     fcn_Laps_findSegmentZoneStartStop(...
         query_path,...
@@ -132,6 +144,7 @@ segment_definition = [0 0; 1 0]; % Starts at [0,0], ends at [1 0]
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isempty(zone_start_indices));
 assert(isempty(zone_end_indices));
@@ -165,6 +178,10 @@ query_path = ...
     [full_steps 0.4*ones_full_steps];
 
 segment_definition = [-1 0; -1 1]; % Starts at [-1,0], ends at [-1 1]
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   segment_definition: the line to cross: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices] = ...
     fcn_Laps_findSegmentZoneStartStop(...
         query_path,...
@@ -173,6 +190,7 @@ segment_definition = [-1 0; -1 1]; % Starts at [-1,0], ends at [-1 1]
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -213,6 +231,10 @@ query_path = ...
     [flipud(full_steps) 0.4*ones_full_steps];
 
 segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   segment_definition: the line to cross: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices] = ...
     fcn_Laps_findSegmentZoneStartStop(...
         query_path,...
@@ -221,6 +243,7 @@ segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isempty(zone_start_indices));
 assert(isempty(zone_end_indices));
@@ -253,6 +276,10 @@ query_path = ...
     [full_steps 0.4*ones_full_steps];
 
 segment_definition = [0 1; 0 0]; % Starts at [0,1], ends at [0 0]
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   segment_definition: the line to cross: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices] = ...
     fcn_Laps_findSegmentZoneStartStop(...
         query_path,...
@@ -261,6 +288,7 @@ segment_definition = [0 1; 0 0]; % Starts at [0,1], ends at [0 0]
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isempty(zone_start_indices));
 assert(isempty(zone_end_indices));
@@ -296,6 +324,10 @@ query_path = ...
     full_steps 0.8*ones_full_steps];
 
 segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   segment_definition: the line to cross: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices] = ...
     fcn_Laps_findSegmentZoneStartStop(...
         query_path,...
@@ -304,6 +336,7 @@ segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -336,6 +369,10 @@ query_path = ...
     [-1 2; 1 2; -1 1; 0 1; -1 0; 0 0; 1 0; 0 -1; 1 -1; -1 -2; 0 -2];
 
 segment_definition = [0 -2; 0 2]; % Starts at [0,0], ends at [0 1]
+% The call, exactly as you would type it:
+%   query_path: the path, as X and Y, defined above
+%   segment_definition: the line to cross: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for no plot)
 [zone_start_indices, zone_end_indices] = ...
     fcn_Laps_findSegmentZoneStartStop(...
         query_path,...
@@ -343,6 +380,7 @@ segment_definition = [0 -2; 0 2]; % Starts at [0,0], ends at [0 1]
         FigNum=figNum);
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(isnumeric(zone_start_indices));
 assert(isnumeric(zone_end_indices));
@@ -413,6 +451,35 @@ lastwarn('');
 assert(contains(lastwarn,'flattened into 2D'));
 assert(isequal(zone_start_indices,10));
 assert(isequal(zone_end_indices,11));
+
+%% TEST case: debug mode prints a table of the crossings, and gives the same result
+figNum = 20003;
+titleString = sprintf('TEST case: debug mode prints a table of the crossings, and gives the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+query_path = [(-1:0.1:1)' 0.4*ones(21,1)];
+segment_definition = [0 0; 0 1]; % Starts at [0,0], ends at [0 1]
+expectedRows = fcn_Laps_findSegmentZoneStartStop(query_path, segment_definition);
+
+% Turn debug mode on. Save the user's settings and restore them afterward,
+% even if the call errors.
+old_check_inputs = getenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS");
+old_do_debug     = getenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG");
+setenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS","1");
+setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG","1");
+try
+    printedText = evalc('debugRows = fcn_Laps_findSegmentZoneStartStop(query_path, segment_definition);');
+catch ME
+    setenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS",old_check_inputs);
+    setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG",old_do_debug);
+    rethrow(ME);
+end
+setenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS",old_check_inputs);
+setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG",old_do_debug);
+
+assert(isequal(expectedRows,debugRows));
+assert(contains(printedText,'Intersection #'));
+assert(contains(printedText,'Path segment hit'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
