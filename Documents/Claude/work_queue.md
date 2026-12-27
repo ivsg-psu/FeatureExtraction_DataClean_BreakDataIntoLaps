@@ -80,7 +80,7 @@ Next IDs: Q010 · S001 · W012 · D011 · T002 · B002 · L001 · R001
 - W009 (someday), names: local variables with underscores (`start_zone_definition`, `lap_cellArrayOfPaths`) stay as they are; the naming rule C1 is a SHOULD, and new code follows it.
 
 ## Finished (newest first)
-- 2026-12-27 W011 The kit's template check passes: one test script lacked the start of its TEST section. Reading against the template also found, and fixed, in ten test scripts and five functions: section titles, empty sections that did not say so, and a missing line before timed loops. No function's code changed (commit: see git log).
+- 2026-12-27 W011 The kit's template check passes: one test script lacked the start of its TEST section. Reading against the template also found, and fixed, in ten test scripts and five functions: section titles, empty sections that did not say so, and a missing line before timed loops. The check's next version, which also reads section titles, found two more functions with an old title; fixed. No function's code changed (commit: see git log).
 - 2026-12-27 W010 The code meets the style skill's MUST rules, checked file by file: internal helpers named `fcn_INTERNAL_...`, every DEMO case explains its inputs and can be copied, every test script has all its sections, figure numbers are unique and in range (commit: see git log).
 - 2026-12-27 W008 The repo follows template v1.10: bootstrap v1.8, `dependencies.json`, six demos as panels with explanation files, the menu, axes handles, input checks with MATLAB's own functions, test scripts that check their own figure, release notes in their own file (commit: see git log).
 - 2026-12-27 B001 A point zone with a radius of 0 or with 0 points gives an error (commit dfd168f).

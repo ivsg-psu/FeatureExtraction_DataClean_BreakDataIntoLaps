@@ -193,6 +193,7 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %   % * Debug tables no longer need DebugTools
 %   % * Every plotting call is given its axes handle
 %   % * Added the template version line (function v1.2)
+%   % * The "Main code" section is titled as in the template
 
 % TO-DO:
 %
@@ -327,7 +328,7 @@ if flag_do_debug
 end
 
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)

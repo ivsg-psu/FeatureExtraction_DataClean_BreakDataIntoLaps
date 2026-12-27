@@ -155,6 +155,7 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
 %   % * Every plotting call is given its axes handle
 %   % * Added the template version line (function v1.2)
+%   % * The "Main code" section is titled as in the template
 
 % TO-DO:
 %
@@ -269,7 +270,7 @@ if (0==flag_max_speed)
     end
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
