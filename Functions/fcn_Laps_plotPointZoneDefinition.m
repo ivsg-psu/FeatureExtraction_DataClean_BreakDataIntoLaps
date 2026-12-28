@@ -1,4 +1,4 @@
-function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, options)
+function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, lineSpecByPosition, figNumByPosition, options)
 % fcn_Laps_plotPointZoneDefinition
 % Plots the point zone definition given by the input variable, zoneDefinition.
 %
@@ -10,10 +10,14 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 %
 % FORMAT:
 %
-%       cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, (PlotStyle=plotStyle), (FigNum=figNum))
+%       cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, (LineSpec=plotStyle), (FigNum=figNum))
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -25,7 +29,7 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 %
 %      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      PlotStyle: the standard plot specification style allowing line and
+%      LineSpec: the standard plot specification style allowing line and
 %      color, for example 'r-'. Type "help plot" for a listing of options.
 %
 %      FigNum: a figure number to plot into. If empty or omitted, plots
@@ -41,7 +45,7 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      (none outside base MATLAB)
 %
 % EXAMPLES:
 %
@@ -50,6 +54,8 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 %
 % This function was written on 2022_04_10 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -94,6 +100,24 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_plotPointZoneDefinition
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
+%   % * Section titles and the end of the file are as in the template; no
+%   %   % change to the code
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_plotPointZoneDefinition
+%   % * The option PlotStyle is now named LineSpec. MATLAB accepts shortened
+%   %   % option names, so it took the older call (zone,'p',[]) for
+%   %   % PlotStyle=[], and lost the style 'p'
 
 % TO-DO:
 %
@@ -108,8 +132,27 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
 arguments
     zoneDefinition
-    options.PlotStyle = [] % Line spec such as 'r-'; [] for default colors
+    lineSpecByPosition = [] % Older form: the optional inputs by position
+    figNumByPosition = []
+    options.LineSpec = [] % Line spec such as 'r-'; [] for default colors
     options.FigNum = []    % Figure to plot into; [] for current figure, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(lineSpecByPosition)
+    if ~isempty(options.LineSpec)
+        error('Laps:plotPointZoneDefinition:givenTwice', ...
+            'The plot style is given twice: by position and as LineSpec. Give it once.');
+    end
+    options.LineSpec = lineSpecByPosition;
+end
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:plotPointZoneDefinition:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
@@ -161,14 +204,18 @@ if 0==flag_max_speed
         % arguments block above
 
         % Check the zoneDefinition input, 4 or 5 columns, 1 row
-        fcn_DebugTools_checkInputsToFunctions(zoneDefinition, '4or5column_of_numbers',[1 1]);
+        if ~isnumeric(zoneDefinition) || ~ismatrix(zoneDefinition) || size(zoneDefinition,1)~=1 || ...
+                ~any(size(zoneDefinition,2)==[4 5]) || any(isnan(zoneDefinition))
+            error('Laps:plotPointZoneDefinition:badZone', ...
+                'zoneDefinition must be a 1 x 4 row [radius num_points X Y] or a 1 x 5 row [radius num_points X Y Z], with no NaN.');
+        end
 
     end
 end
 
 % Check for plot style input
 flag_plotStyle_is_specified = 0; % Set default flag value
-temp = options.PlotStyle;
+temp = options.LineSpec;
 if ~isempty(temp)
     plotStyle = temp;
     flag_plotStyle_is_specified = 1;
@@ -212,7 +259,7 @@ angles = (0:0.01:2*pi)';
 x_circle = Xcenter + radius * cos(angles);
 y_circle = Ycenter + radius * sin(angles);
 
-%% Any debugging?
+%% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _
 %  |  __ \     | |
@@ -226,10 +273,14 @@ y_circle = Ycenter + radius * sin(angles);
 if flag_do_plots
 
     % Prep the figure for plotting
-    temp_h = figure(figNum);
-    flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
-        flag_rescale_axis = 1;
+    % Prep the axes. Every plotting call below is given the axes handle,
+    % so nothing can land in another figure, even if MATLAB makes another
+    % figure current part way through (it can, in hidden runs)
+    figHandle = figure(figNum);
+    flag_rescale_axis = isempty(get(figHandle,'Children'));
+    axesHandle = get(figHandle,'CurrentAxes');
+    if isempty(axesHandle)
+        axesHandle = axes('Parent',figHandle);
     end
 
     % Is this 2D or 3D?
@@ -273,35 +324,35 @@ if flag_do_plots
         stretched_max_vertexValues = max_valuesInPlot + percent_larger.*axis_range;
         axesTogether = [stretched_min_vertexValues; stretched_max_vertexValues];
         newAxis = reshape(axesTogether, 1, []);
-        axis(newAxis);
+        axis(axesHandle,newAxis);
 
     end
-    goodAxis = axis;
+    goodAxis = axis(axesHandle);
 
     % Check to see if hold is already on. If it is not, set a flag to turn it
     % off after this function is over so it doesn't affect future plotting
     flag_shut_hold_off = 0;
-    if ~ishold
+    if ~ishold(axesHandle)
         flag_shut_hold_off = 1;
-        hold on
+        hold(axesHandle,'on');
     end
 
-    axis equal
+    axis(axesHandle,'equal');
 
     % Plot the center point
     if flag_plotStyle_is_specified
-        cellArrayOfPlotHandles{1,1} = plot(Xcenter,Ycenter,plotStyle,'Markersize',20,'DisplayName','Point zone center');
+        cellArrayOfPlotHandles{1,1} = plot(axesHandle,Xcenter,Ycenter,plotStyle,'Markersize',20,'DisplayName','Point zone center');
         set(cellArrayOfPlotHandles{1},'Marker','+');
     else
-        cellArrayOfPlotHandles{1,1} = plot(Xcenter,Ycenter,'+','Markersize',20,'DisplayName','Point zone center');
+        cellArrayOfPlotHandles{1,1} = plot(axesHandle,Xcenter,Ycenter,'+','Markersize',20,'DisplayName','Point zone center');
         main_color = get(cellArrayOfPlotHandles{1},'Color');
     end
 
     % Plot the boundary circle
     if flag_plotStyle_is_specified
-        cellArrayOfPlotHandles{2,1} = plot(x_circle,y_circle,plotStyle,'Linewidth',2,'Markersize',20,'DisplayName','Point zone boundary');
+        cellArrayOfPlotHandles{2,1} = plot(axesHandle,x_circle,y_circle,plotStyle,'Linewidth',2,'Markersize',20,'DisplayName','Point zone boundary');
     else
-        cellArrayOfPlotHandles{2,1} = plot(x_circle,y_circle,'-','color',main_color,'Linewidth',2,'DisplayName','Point zone boundary');
+        cellArrayOfPlotHandles{2,1} = plot(axesHandle,x_circle,y_circle,'-','color',main_color,'Linewidth',2,'DisplayName','Point zone boundary');
     end
 
     % Plot the radius arrow?
@@ -309,22 +360,36 @@ if flag_do_plots
         U = radius*cos(45*pi/180);
         V = radius*sin(45*pi/180);
         if flag_plotStyle_is_specified
-            cellArrayOfPlotHandles{3,1} = quiver(Xcenter,Ycenter,U,V,0,plotStyle,'Linewidth',2,'Markersize',20,'ShowArrowHead','on','MaxHeadSize',2);
+            cellArrayOfPlotHandles{3,1} = quiver(axesHandle,Xcenter,Ycenter,U,V,0,plotStyle,'Linewidth',2,'Markersize',20,'ShowArrowHead','on','MaxHeadSize',2);
         else
-            cellArrayOfPlotHandles{3,1} = quiver(Xcenter,Ycenter,U,V,0,'color',main_color,'Linewidth',2,'ShowArrowHead','on','MaxHeadSize',2);
+            cellArrayOfPlotHandles{3,1} = quiver(axesHandle,Xcenter,Ycenter,U,V,0,'color',main_color,'Linewidth',2,'ShowArrowHead','on','MaxHeadSize',2);
         end
     end
 
-    axis(goodAxis);
+    axis(axesHandle,goodAxis);
 
     % Shut the hold off?
     if flag_shut_hold_off
-        hold off;
+        hold(axesHandle,'off');
     end
 end
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
-end
 
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% (none)

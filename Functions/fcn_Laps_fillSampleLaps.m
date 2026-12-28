@@ -1,4 +1,4 @@
-function laps_array = fcn_Laps_fillSampleLaps(options)
+function laps_array = fcn_Laps_fillSampleLaps(figNumByPosition, options)
 % fcn_Laps_fillSampleLaps
 % Produces dummy data to test lap functions. Note: can go into the function
 % and change flag to allow user-selected paths.
@@ -9,6 +9,10 @@ function laps_array = fcn_Laps_fillSampleLaps(options)
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -36,6 +40,8 @@ function laps_array = fcn_Laps_fillSampleLaps(options)
 %
 % This function was written on 2022_04_02 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -72,6 +78,16 @@ function laps_array = fcn_Laps_fillSampleLaps(options)
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_fillSampleLaps
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
+%   % * Section titles and the end of the file are as in the template; no
+%   %   % change to the code
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
 
 % TO-DO:
 %
@@ -86,7 +102,18 @@ function laps_array = fcn_Laps_fillSampleLaps(options)
 % gated section below, which can be skipped with FigNum=-1 or with
 % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
 arguments
+    figNumByPosition = [] % Older form: the optional inputs by position
     options.FigNum = [] % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:fillSampleLaps:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
@@ -303,7 +330,7 @@ if 1==0
         UserData.title_header = sprintf('Path %.0d of %.0d',i_path,num_iterations);
         
         % Save the results
-        set(gcf,'UserData',UserData);
+        set(figure(figNum),'UserData',UserData);
         
         pathXY = fcn_Path_fillPathViaUserInputs(figNum);
         manual_laps_array{i_path} = pathXY;
@@ -643,7 +670,7 @@ laps_array{end+1} = [
 
 
 
-%% Any debugging?
+%% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _
 %  |  __ \     | |
@@ -656,34 +683,49 @@ laps_array{end+1} = [
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
     % Prep a figure
-    figure(figNum);
-    clf;
+    figHandle = figure(figNum);
+    clf(figHandle);
 
-    tiledlayout('flow');
+    tiles = tiledlayout(figHandle,'flow');
 
     % Show results
     for ith_Lap = 1:length(laps_array)
 
-        nexttile
+        axesHandle = nexttile(tiles);
 
-        hold on;
-        axis equal;
-        grid on;
-        grid minor;        
+        hold(axesHandle,'on');
+        axis(axesHandle,'equal');
+        grid(axesHandle,'on');
+        grid(axesHandle,'minor');
         
   
-        plot(laps_array{ith_Lap}(:,1),laps_array{ith_Lap}(:,2),'-');
-        text(laps_array{ith_Lap}(1,1),laps_array{ith_Lap}(1,2),'Start');
-        title(sprintf('Demo lap %.0d',ith_Lap))
+        plot(axesHandle,laps_array{ith_Lap}(:,1),laps_array{ith_Lap}(:,2),'-');
+        text(axesHandle,laps_array{ith_Lap}(1,1),laps_array{ith_Lap}(1,2),'Start');
+        title(axesHandle,sprintf('Demo lap %.0d',ith_Lap))
 
-        xlabel('X [m]');
-        ylabel('Y [m]');
+        xlabel(axesHandle,'X [m]');
+        ylabel(axesHandle,'Y [m]');
         
     end
-    sgtitle('All demonstration laps');
+    sgtitle(figHandle,'All demonstration laps');
 end
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
-end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% (none)

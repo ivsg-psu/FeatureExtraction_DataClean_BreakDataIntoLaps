@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_fillSampleLaps.m
 % tests fcn_Laps_fillSampleLaps.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
 
 % REVISION HISTORY:
 %
@@ -17,6 +19,19 @@
 %   % * Converted calls to Name=Value optional inputs
 %   % * Speed comparison now also times input checks turned off by
 %   %   % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_fillSampleLaps
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
+%   % * Added test 20001
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
+%   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -49,14 +64,17 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Basic demo');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Call the function to fill in an array of "path" type
+% The call, exactly as you would type it:
+%   FigNum: the figure to plot into (omit it for no plot)
 laps_array = fcn_Laps_fillSampleLaps(FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 assert(iscell(laps_array));
 % Check variable types
 assert(iscell(laps_array));
@@ -68,7 +86,69 @@ assert(isequal(Nlaps,length(laps_array)));
 % Check variable values
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: the sample paths are the same every time, and are good paths
+figNum = 20001;
+titleString = sprintf('TEST case: the sample paths are the same every time, and are good paths');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1);
+sampleLapsAgain = fcn_Laps_fillSampleLaps(FigNum=-1);
+assert(isequal(sampleLaps,sampleLapsAgain));
+assert(isequal(size(sampleLaps),[9 1]));
+for ith_path = 1:length(sampleLaps)
+    assert(size(sampleLaps{ith_path},2)==2);
+    assert(size(sampleLaps{ith_path},1)>=2);
+    assert(all(isfinite(sampleLaps{ith_path}),'all'));
+end
+
+%% TEST case: the figure number by position, the older form, gives the same results
+figNum = 20002;
+titleString = sprintf('TEST case: the figure number by position, the older form, gives the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+expectedLaps = fcn_Laps_fillSampleLaps(FigNum=-1);
+
+% Fast mode, which opens no figure
+assert(isequal(expectedLaps, fcn_Laps_fillSampleLaps(-1)));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+% A figure number, which plots into that figure
+assert(isequal(expectedLaps, fcn_Laps_fillSampleLaps(figNum)));
+figHandle = findall(groot,'Type','figure','Number',figNum);
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: the figure number given both ways is an error
+figNum = 20003;
+titleString = sprintf('TEST case: the figure number given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+errorID = '';
+try
+    fcn_Laps_fillSampleLaps(-1, FigNum=-1);
+catch ME
+    errorID = ME.identifier;
+end
+assert(strcmp(errorID,'Laps:fillSampleLaps:givenTwice'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -134,7 +214,7 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Compare speeds of normal mode, checks off by environment variable, and fast mode
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum);
@@ -142,7 +222,9 @@ close(figNum);
 
 Niterations = 20;
 
-% Do calculation without pre-calculation
+fprintf(1,'Timing %.0f calls in each of three modes (less than 1 s)...\n', Niterations);
+
+% Normal mode
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -150,7 +232,7 @@ for ith_test = 1:Niterations
 end
 slow_method = toc;
 
-% Do calculation with pre-calculation, FAST_MODE on
+% Fast mode, FigNum=-1
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -219,7 +301,8 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG
+% (none yet)
 
 %% Fail conditions
 if 1==0
@@ -238,7 +321,7 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 

@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_plotLapsXY.m
 % Tests fcn_Laps_plotLapsXY
+%
+% IVSG template: test script v1.2 (2026-12-12)
        
 % REVISION HISTORY:
 %
@@ -25,6 +27,18 @@
 %   % * Added cases: no figNum, row cell array, empty entries and legend
 %   %   % contents, and figNum of -1
 %   % * Converted calls to Name=Value optional inputs (FigNum)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_plotLapsXY
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
+%   % * Removed commented-out code from the fast-mode section
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -58,19 +72,21 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Basic demo');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Fill in some dummy data
 cellArrayOfPaths = fcn_Laps_fillSampleLaps;
  
 
-% to show that it will auto-label the axes and create a new figure (NOT
-% figure 11 here) to plot the data.
+% The call, exactly as you would type it:
+%   cellArrayOfPaths: the paths to plot, in a cell array
+%   FigNum: the figure to plot into (omit it for the current figure)
 cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
 
@@ -81,23 +97,26 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, numel(cellArrayOfPaths), f
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
-%% DEMO case: Specify the figure number to show that it will NOT auto-label
+%% DEMO case: The plot goes into the figure given by FigNum, not the current one
 figNum = 10002;
-titleString = sprintf('DEMO case: Specify the figure number to show that it will NOT auto-label');
+titleString = sprintf('DEMO case: The plot goes into the figure given by FigNum, not the current one');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in some dummy data
 cellArrayOfPaths = fcn_Laps_fillSampleLaps;
 
-figure(11);
-% axes if figure is already given and it puts the plots into this figure.
+figure(10011); % another figure is the current one: FigNum decides where the plot goes
+% The call, exactly as you would type it:
+%   cellArrayOfPaths: the paths to plot, in a cell array
+%   FigNum: the figure to plot into (omit it for the current figure)
 cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths,FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
 
@@ -108,33 +127,53 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, numel(cellArrayOfPaths), f
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Call without figure number to show it plots into the current figure
 figNum = 10003;
 titleString = sprintf('DEMO case: Call without figure number to show it plots into the current figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in some dummy data
 cellArrayOfPaths = fcn_Laps_fillSampleLaps;
 
 % No figure number, so the plot goes into the current figure (figNum)
+% The call, exactly as you would type it:
+%   cellArrayOfPaths: the paths to plot, in a cell array
 cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths);
 
+% For automatic testing only: check the results
 % Check variable types, sizes, and that every handle is a line in figNum
 fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, numel(cellArrayOfPaths), figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
 
 %% TEST case: Row (1 x N) cell array input
 figNum = 20001;
 titleString = sprintf('TEST case: Row (1 x N) cell array input');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in some dummy data, then make it a row cell array
 cellArrayOfPaths = fcn_Laps_fillSampleLaps;
@@ -146,16 +185,16 @@ cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, FigNum=figNum);
 % Output is still a column, one handle per path
 fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, numel(cellArrayOfPaths), figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Empty entries keep their place and are hidden from the legend
 figNum = 20002;
 titleString = sprintf('TEST case: Empty entries keep their place and are hidden from the legend');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in some dummy data, with empty entries in the middle and at the end
 samplePaths = fcn_Laps_fillSampleLaps;
@@ -171,19 +210,19 @@ assert(strcmp(get(cellArrayOfPlotHandles{3},'DisplayName'),'Path 3'));
 
 % Only the two non-empty paths appear in the legend. The empty paths and
 % the green/red start/end markers are hidden from it.
-h_legend = legend('show');
+h_legend = legend(findobj(figHandle,'Type','axes'),'show');
 assert(isequal(sort(h_legend.String), {'Path 1','Path 3'}));
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: figNum of -1 skips input checks and plots into the current figure
 figNum = 20003;
 titleString = sprintf('TEST case: figNum of -1 skips input checks and plots into the current figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in some dummy data
 cellArrayOfPaths = fcn_Laps_fillSampleLaps;
@@ -193,10 +232,65 @@ cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, FigNum=-1);
 % Plot went into the current figure, which is figNum
 fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, numel(cellArrayOfPaths), figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: wrong inputs are errors with their own ID
+figNum = 20004;
+titleString = sprintf('TEST case: wrong inputs are errors with their own ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+wrongInputs = {
+    ones(5,2);      % Not a cell array
+    {ones(5,4)};    % A path with four columns
+    {[0 0]};        % A path with only one point
+    {[0 0; NaN 1]}; % A path with a NaN
+    };
+for ith_case = 1:length(wrongInputs)
+    errorID = '';
+    try
+        fcn_Laps_plotLapsXY(wrongInputs{ith_case});
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:plotLapsXY:badPaths'));
+end
+
+%% TEST case: the figure number by position, the older form, plots into that figure
+figNum = 20005;
+titleString = sprintf('TEST case: the figure number by position, the older form, plots into that figure');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+otherFigure = figure(200051); clf(otherFigure); % Now the current figure
+
+twoPaths = {[0 0; 1 1; 2 0]; [0 1; 3 1]};
+
+% A figure number: the plot goes into it, not into the current figure
+plotHandles = fcn_Laps_plotLapsXY(twoPaths, figNum);
+assert(isequal(2,length(plotHandles)));
+assert(isequal(figHandle,ancestor(plotHandles{1},'figure')));
+assert(isequal(twoPaths{1}(:,1)',get(plotHandles{1},'XData')));
+
+% -1: the plot goes into the current figure
+set(groot,'CurrentFigure',otherFigure);
+plotHandles = fcn_Laps_plotLapsXY(twoPaths, -1);
+assert(isequal(otherFigure,ancestor(plotHandles{1},'figure')));
+close(otherFigure);
+
+%% TEST case: the figure number given both ways is an error
+figNum = 20006;
+titleString = sprintf('TEST case: the figure number given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+errorID = '';
+try
+    fcn_Laps_plotLapsXY({[0 0; 1 1]}, figNum, FigNum=figNum);
+catch ME
+    errorID = ME.identifier;
+end
+assert(strcmp(errorID,'Laps:plotLapsXY:givenTwice'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -215,174 +309,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases (there are no fast modes for plotting functions) \n');
-% 
-% %% Basic example - NO FIGURE
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% [cell_array_of_lap_indices, ...
-%     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%     fcn_Laps_breakDataIntoLapIndices(...
-%         tempXYdata,...
-%         start_definition,...
-%         EndZone=end_definition,...
-%         ExcursionZone=excursion_definition,...
-%         FigNum=[]);
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic fast mode - NO FIGURE, FAST MODE
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% [cell_array_of_lap_indices, ...
-%     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%     fcn_Laps_breakDataIntoLapIndices(...
-%         tempXYdata,...
-%         start_definition,...
-%         EndZone=end_definition,...
-%         ExcursionZone=excursion_definition,...
-%         FigNum=-1);
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum);
-% close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% 
-% Niterations = 50;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [cell_array_of_lap_indices, ...
-%         cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%         fcn_Laps_breakDataIntoLapIndices(...
-%             tempXYdata,...
-%             start_definition,...
-%             EndZone=end_definition,...
-%             ExcursionZone=excursion_definition,...
-%             FigNum=[]);
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [cell_array_of_lap_indices, ...
-%         cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%         fcn_Laps_breakDataIntoLapIndices(...
-%             tempXYdata,...
-%             start_definition,...
-%             EndZone=end_definition,...
-%             ExcursionZone=excursion_definition,...
-%             FigNum=-1);
-% end
-% fast_method = toc;
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
+% (none: a plotting function always plots. FigNum=-1 is tested above)
 
 
 %% BUG cases
@@ -401,7 +328,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases (there are no fast modes for plottin
 
 % close all;
 
-%% BUG 
+%% BUG
+% (none yet)
+
 %% Fail conditions
 if 1==0
     
@@ -417,7 +346,7 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_checkPlotHandles
 function fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, Nexpected, figNumExpected)

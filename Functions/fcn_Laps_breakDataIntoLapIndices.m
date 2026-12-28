@@ -1,6 +1,9 @@
 function varargout = fcn_Laps_breakDataIntoLapIndices(...
     input_path,...
     start_zone_definition,...
+    endZoneByPosition,...
+    excursionZoneByPosition,...
+    figNumByPosition,...
     options)
 %fcn_Laps_breakDataIntoLapIndices
 %     fcn_Laps_breakDataIntoLapIndices(path,zone_definition) - gives
@@ -23,17 +26,19 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 % requirement for this is checked.
 %
 % The start_zone_definition condition defines how a lap should start,
-% namely the conditions wherein the given path is beginning the lap.
-% The XY point of the path immediately prior to the start condition
-% being met is considered the start of the lap. Note: this can cause
-% path indices to be repeated if laps are stacked onto each other after
+% namely the conditions wherein the given path is beginning the lap. For a
+% point zone, the lap starts at the first point of the path inside the
+% zone. For a segment zone, the lap starts at the point of the path
+% immediately before the segment is crossed. Note: this can cause path
+% indices to be repeated if laps are stacked onto each other after
 % partitioning.
 %
 % The end_zone_definition condition, an optional input, defines how a lap
-% should end, namely the conditions wherein the given path is ending
-% the lap. The XY point of the path immediately after to the end
-% condition being met is considered the end of the lap. Note: this can
-% cause indices to be repeated as noted in the start condition.
+% should end, namely the conditions wherein the given path is ending the
+% lap. For a point zone, the lap ends at the last point of the path inside
+% the zone. For a segment zone, the lap ends at the point of the path
+% immediately after the segment is crossed. Note: this can cause indices to
+% be repeated as noted in the start condition.
 %
 % The excursion_zone_definition condition, an optional input, defines a
 % condition that must be met after the start condition and before the end
@@ -46,10 +51,8 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 % (1) For point conditions, the inputs are condition = [radius num_points X
 % Y] wherein X and Y specify the XY coordinates for the point, and radius
 % specifies the radius from the point that the traversal must pass, and
-% num_points specify the number of points that must be in the zone for the
-% condition to be met. The minimum distance from the portion of the
-% traversal within the radius to the XY point is considered the
-% corresponding best condition.
+% num_points specify the number of consecutive points that must be strictly
+% inside the zone for the condition to be met.
 %
 % (2) For line segment conditions, the inputs are condition formatted as:
 % [X_start Y_start; X_end Y_end] wherein start denotes the starting
@@ -74,11 +77,17 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
 %
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
+%
 % INPUTS:
 %
 %      input_path: a N x 2 or N x 3 set of coordinates representing the
 %      [X Y] or [X Y Z] coordinates, in sequence, of a path that is to be
 %      broken up into laps. Only the XY columns are used to detect laps.
+%      The path can be in any flat X-Y frame and any one unit of length, as
+%      long as the zones use the same frame and unit.
 %
 %      start_zone_definition: the condition, defined as a point/radius or
 %      line segment, defining the start condition to break the data into
@@ -130,11 +139,9 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Laps_checkZoneType
 %      fcn_Laps_findPointZoneStartStopAndMinimum
 %      fcn_Laps_findSegmentZoneStartStop
-%      fcn_DebugTools_debugPrintStringToNCharacters
 %
 % EXAMPLES:
 %
@@ -143,6 +150,8 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %
 % This function was written on 2022_07_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -180,6 +189,25 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_breakDataIntoLapIndices
+%   % * Header and comments now state where laps start and end in point
+%   %   % zones as the code does it, and state the units; no change to the
+%   %   % code
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Debug tables no longer need DebugTools
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
+%   % * The "Main code" section is titled as in the template
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_breakDataIntoLapIndices
+%   % * The option PlotStyle of the zone plotting functions is now LineSpec
 
 % TO-DO:
 %
@@ -196,9 +224,40 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 arguments
     input_path
     start_zone_definition
+    endZoneByPosition = [] % Older form: the optional inputs by position
+    excursionZoneByPosition = []
+    figNumByPosition = []
     options.EndZone = []       % Zone that ends a lap; [] uses the start zone
     options.ExcursionZone = [] % Zone that must be reached mid-lap; [] for none
     options.FigNum = []        % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(endZoneByPosition)
+    if ischar(endZoneByPosition) || isstring(endZoneByPosition) % A misspelled option name lands here
+        error('Laps:breakDataIntoLapIndices:unknownOption', ...
+            '%s is not an option of this function. The options are EndZone, ExcursionZone, FigNum.', endZoneByPosition);
+    end
+    if ~isempty(options.EndZone)
+        error('Laps:breakDataIntoLapIndices:givenTwice', ...
+            'The end zone is given twice: by position and as EndZone. Give it once.');
+    end
+    options.EndZone = endZoneByPosition;
+end
+if ~isempty(excursionZoneByPosition)
+    if ~isempty(options.ExcursionZone)
+        error('Laps:breakDataIntoLapIndices:givenTwice', ...
+            'The excursion zone is given twice: by position and as ExcursionZone. Give it once.');
+    end
+    options.ExcursionZone = excursionZoneByPosition;
+end
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:breakDataIntoLapIndices:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
@@ -251,7 +310,11 @@ if 0==flag_max_speed
 
         % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
         % or more
-        fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
+        if ~isnumeric(input_path) || ~ismatrix(input_path) || ~any(size(input_path,2)==[2 3]) || ...
+                size(input_path,1)<2 || any(isnan(input_path(:)))
+            error('Laps:breakDataIntoLapIndices:badPath', ...
+                'input_path must be an N x 2 or N x 3 matrix of points, with N of at least 2 and no NaN.');
+        end
     end
 end
 
@@ -310,7 +373,7 @@ if flag_do_debug
 end
 
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -359,9 +422,8 @@ if flag_start_is_a_point_type==1
     % Define start zone and indices based on point zone type:
     % A point zone is the location meeting the distance criteria, and where
     % the path has at least minimum_width points inside the given area.
-    % Among these points, find the minimum distance index. The start point
-    % is the index immediately prior to the minimum.
-    
+    % The lap starts at the first of these points.
+
     zone_center = start_zone_definition(1,3:end);
     zone_radius = start_zone_definition(1,1);
     zone_num_points = start_zone_definition(1,2);
@@ -506,16 +568,11 @@ end % Ends check to see if keep going
 % statements that look for the following sequence order to define a
 % complete lap:
 %
-% start index
-% find minimum index in start zone and record index before minimum - this
-% is the start of the lap
-% end of start zone
-% excursion index
-% end of exursion zone (use end of start zone if excursions not used)
-% end index
-% find minimum index in end zone and record index after minimum - this is
-% the end of the lap
-% start of end zone
+% start of a start zone - this is the start of the lap
+% end of the next excursion zone (if excursions are not used, the index
+% after the end of the start zone)
+% start of the next end zone
+% end of that end zone - this is the end of the lap
 %
 % Once a lap is found, the loop is rewound back to the start of the last
 % end-index zone, in case the next start point is hiding in there
@@ -530,17 +587,17 @@ if flag_do_debug
     H1 = sprintf('%s','Start');
     H2 = sprintf('%s','End');
     H3 = sprintf('%s','Minimum');
-    short_H1 = fcn_DebugTools_debugPrintStringToNCharacters(H1,print_width);
-    short_H2 = fcn_DebugTools_debugPrintStringToNCharacters(H2,print_width);
-    short_H3 = fcn_DebugTools_debugPrintStringToNCharacters(H3,print_width);
+    short_H1 = fcn_INTERNAL_padToWidth(H1,print_width);
+    short_H2 = fcn_INTERNAL_padToWidth(H2,print_width);
+    short_H3 = fcn_INTERNAL_padToWidth(H3,print_width);
     fprintf(1,'%s %s %s\n',short_H1, short_H2, short_H3);
     for ith_index = 1:length(start_zone_start_indices)
         T1 = sprintf('%d',start_zone_start_indices(ith_index));
         T2 = sprintf('%d',start_zone_end_indices(ith_index));
         T3 = sprintf('%d',start_zone_min_indices(ith_index));
-        short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-        short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-        short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+        short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+        short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+        short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
         fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
     end
     
@@ -552,9 +609,9 @@ if flag_do_debug
             T1 = sprintf('%d',excursion_zone_start_indices(ith_index));
             T2 = sprintf('%d',excursion_zone_end_indices(ith_index));
             T3 = sprintf('%d',excursion_zone_min_indices(ith_index));
-            short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-            short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-            short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+            short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+            short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+            short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
             fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
         end
     catch
@@ -569,9 +626,9 @@ if flag_do_debug
             T1 = sprintf('%d',end_zone_start_indices(ith_index));
             T2 = sprintf('%d',end_zone_end_indices(ith_index));
             T3 = sprintf('%d',end_zone_min_indices(ith_index));
-            short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-            short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-            short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+            short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+            short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+            short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
             fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
         end
     catch
@@ -621,20 +678,20 @@ if flag_do_debug
     H1 = sprintf('%s','Start');
     H2 = sprintf('%s','Transition');
     H3 = sprintf('%s','End');
-    short_H1 = fcn_DebugTools_debugPrintStringToNCharacters(H1,print_width);
-    short_H2 = fcn_DebugTools_debugPrintStringToNCharacters(H2,print_width);
-    short_H3 = fcn_DebugTools_debugPrintStringToNCharacters(H3,print_width);
+    short_H1 = fcn_INTERNAL_padToWidth(H1,print_width);
+    short_H2 = fcn_INTERNAL_padToWidth(H2,print_width);
+    short_H3 = fcn_INTERNAL_padToWidth(H3,print_width);
     fprintf(1,'%s %s %s\n',short_H1, short_H2, short_H3);
     for ith_index = 1:length(test_laps(:,1))
         T1 = sprintf('%d',test_laps(ith_index,1));
         T2 = sprintf('%d',test_laps(ith_index,2));
         T3 = sprintf('%d',test_laps(ith_index,3));
-        short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-        short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-        short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+        short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+        short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+        short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
         fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
     end
-    fprintf(1,'Number of comlete laps: %d\n',Nlaps);
+    fprintf(1,'Number of complete laps: %d\n',Nlaps);
 end
 
 %% Save everything in a laps array - this is an array of ONLY complete laps
@@ -661,17 +718,17 @@ if flag_do_debug
         H1 = sprintf('%s','Start');
         H2 = sprintf('%s','Transition');
         H3 = sprintf('%s','End');
-        short_H1 = fcn_DebugTools_debugPrintStringToNCharacters(H1,print_width);
-        short_H2 = fcn_DebugTools_debugPrintStringToNCharacters(H2,print_width);
-        short_H3 = fcn_DebugTools_debugPrintStringToNCharacters(H3,print_width);
+        short_H1 = fcn_INTERNAL_padToWidth(H1,print_width);
+        short_H2 = fcn_INTERNAL_padToWidth(H2,print_width);
+        short_H3 = fcn_INTERNAL_padToWidth(H3,print_width);
         fprintf(1,'%s %s %s\n',short_H1, short_H2, short_H3);
         for ith_index = 1:length(laps_array(:,1))
             T1 = sprintf('%d',laps_array(ith_index,1));
             T2 = sprintf('%d',laps_array(ith_index,2));
             T3 = sprintf('%d',laps_array(ith_index,3));
-            short_T1 = fcn_DebugTools_debugPrintStringToNCharacters(T1,print_width);
-            short_T2 = fcn_DebugTools_debugPrintStringToNCharacters(T2,print_width);
-            short_T3 = fcn_DebugTools_debugPrintStringToNCharacters(T3,print_width);
+            short_T1 = fcn_INTERNAL_padToWidth(T1,print_width);
+            short_T2 = fcn_INTERNAL_padToWidth(T2,print_width);
+            short_T3 = fcn_INTERNAL_padToWidth(T3,print_width);
             fprintf(1,'%s %s %s\n',short_T1, short_T2, short_T3);
         end
     end
@@ -743,14 +800,14 @@ end
 if flag_do_plots
     
     % plot the final XY result
-    figure(figNum);
-    clf;
+    figHandle = figure(figNum);
+    clf(figHandle);
     
     % Everything put together
-    subplot(1,2,1);
-    hold on;
-    grid on
-    title('Results of breaking data into laps');
+    axesHandle = subplot(1,2,1,'Parent',figHandle);
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    title(axesHandle,'Results of breaking data into laps');
     
     
     
@@ -774,24 +831,24 @@ if flag_do_plots
     end
     
     % Plot results
-    plot(start_of_lap_x,start_of_lap_y,'g-','Linewidth',3,'DisplayName','Prelap');
-    plot(lap_x,lap_y,'b-','Linewidth',3,'DisplayName','Lap');
-    plot(end_of_lap_x,end_of_lap_y,'r-','Linewidth',3,'DisplayName','Postlap');
+    plot(axesHandle,start_of_lap_x,start_of_lap_y,'g-','Linewidth',3,'DisplayName','Prelap');
+    plot(axesHandle,lap_x,lap_y,'b-','Linewidth',3,'DisplayName','Lap');
+    plot(axesHandle,end_of_lap_x,end_of_lap_y,'r-','Linewidth',3,'DisplayName','Postlap');
     
-    h_legend = legend;
+    h_legend = legend(axesHandle);
     set(h_legend,'AutoUpdate','off');
     
-    xlabel('Indices');
-    ylabel('Lap number');
-    axis([0 length(input_path(:,1)) 0 Nlaps+0.5]);
+    xlabel(axesHandle,'Indices');
+    ylabel(axesHandle,'Lap number');
+    axis(axesHandle,[0 length(input_path(:,1)) 0 Nlaps+0.5]);
     
     
-    subplot(1,2,2);
+    axesHandle = subplot(1,2,2,'Parent',figHandle);
     % Plot the XY coordinates of the traversals
-    hold on;
-    grid on
-    title('Results of breaking data into laps');
-    axis equal
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    title(axesHandle,'Results of breaking data into laps');
+    axis(axesHandle,'equal');
     
     cellArrayOfPathsToPlot = cell(Nlaps+1,1);
     cellArrayOfPathsToPlot{1,1}     = input_path;
@@ -821,7 +878,7 @@ if flag_do_plots
         legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>
     end
     
-    h_legend = legend(legend_text);
+    h_legend = legend(axesHandle,legend_text);
     set(h_legend,'AutoUpdate','off');
     
     
@@ -848,10 +905,10 @@ if flag_do_plots
     %     set(h_legend,'AutoUpdate','off');
     
     % Plot start zone
-    h_start_zone = fcn_Laps_plotZoneDefinition(start_zone_definition,PlotStyle='g-',FigNum=figNum);
+    h_start_zone = fcn_Laps_plotZoneDefinition(start_zone_definition,LineSpec='g-',FigNum=figNum);
 
     % Plot end zone
-    h_end_zone = fcn_Laps_plotZoneDefinition(end_zone_definition,PlotStyle='r-',FigNum=figNum);
+    h_end_zone = fcn_Laps_plotZoneDefinition(end_zone_definition,LineSpec='r-',FigNum=figNum);
 
     
 end
@@ -872,7 +929,7 @@ end % Ends main function
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % function INTERNAL_plot_circle(center_x, center_y, radius, color, linewidth)
 % 
@@ -885,3 +942,10 @@ end % Ends main function
 % y_circle = center_y + radius * sin(angles);
 % plot(x_circle,y_circle,'-','color',color,'Linewidth',linewidth);
 % end
+
+%% fcn_INTERNAL_padToWidth
+function paddedText = fcn_INTERNAL_padToWidth(inputText, numCharacters)
+% Cuts the text, or fills it with spaces, to exactly numCharacters, so the
+% columns of a debug table line up
+paddedText = sprintf('%-*s', numCharacters, inputText(1:min(end,numCharacters)));
+end % Ends fcn_INTERNAL_padToWidth

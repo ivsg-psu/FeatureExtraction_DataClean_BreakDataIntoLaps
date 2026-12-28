@@ -1,4 +1,4 @@
-function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, options)
+function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, lineSpecByPosition, figNumByPosition, options)
 % fcn_Laps_plotZoneDefinition - Plots the zone definition for Laps codes
 %
 % Accepts as an optional second input standard plot style specifications,
@@ -9,10 +9,14 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 %
 % FORMAT: 
 %
-%       cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, (PlotStyle=plotStyle), (FigNum=figNum))
+%       cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, (LineSpec=plotStyle), (FigNum=figNum))
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -22,7 +26,7 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 %
 %      (OPTIONAL INPUTS, given as Name=Value pairs)
 %   
-%      PlotStyle: the standard plot specification style allowing line and
+%      LineSpec: the standard plot specification style allowing line and
 %      color, for example 'r-'. Type "help plot" for a listing of options.
 %
 %      FigNum: a figure number to plot into. If empty or omitted, plots
@@ -38,7 +42,6 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Laps_checkZoneType
 %      fcn_Laps_plotSegmentZoneDefinition
 %      fcn_Laps_plotPointZoneDefinition
@@ -50,6 +53,8 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 %
 % This function was written on 2022_07_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu 
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -83,6 +88,21 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_plotZoneDefinition
+%   % * Added the template version line (function v1.2)
+%   % * Section titles and the end of the file are as in the template; no
+%   %   % change to the code
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_plotZoneDefinition
+%   % * The option PlotStyle is now named LineSpec. MATLAB accepts shortened
+%   %   % option names, so it took the older call (zone,'p',[]) for
+%   %   % PlotStyle=[], and lost the style 'p'
 
 % TO-DO:
 %
@@ -98,8 +118,27 @@ function cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, op
 % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
 arguments
     zoneDefinition
-    options.PlotStyle = [] % Line spec such as 'r-'; [] for default colors
+    lineSpecByPosition = [] % Older form: the optional inputs by position
+    figNumByPosition = []
+    options.LineSpec = [] % Line spec such as 'r-'; [] for default colors
     options.FigNum = []    % Figure to plot into; [] for current figure, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(lineSpecByPosition)
+    if ~isempty(options.LineSpec)
+        error('Laps:plotZoneDefinition:givenTwice', ...
+            'The plot style is given twice: by position and as LineSpec. Give it once.');
+    end
+    options.LineSpec = lineSpecByPosition;
+end
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:plotZoneDefinition:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
@@ -154,7 +193,7 @@ end
 
 % Check for plot style input
 plotStyle = []; % Leave it empty for defaults
-temp = options.PlotStyle;
+temp = options.LineSpec;
 if ~isempty(temp)
     plotStyle = temp;
 end
@@ -195,13 +234,13 @@ cellArrayOfPlotHandles = cell(2,1);
 % Is it a point-zone type?
 if 1==flag_do_plots
     if flag_is_a_point_zone_type
-        cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(new_zoneDefinition,PlotStyle=plotStyle,FigNum=figNum);
+        cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(new_zoneDefinition,LineSpec=plotStyle,FigNum=figNum);
     else % No, it's a segment zone
-        cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(new_zoneDefinition,PlotStyle=plotStyle,FigNum=figNum);
+        cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(new_zoneDefinition,LineSpec=plotStyle,FigNum=figNum);
     end
 end
 
-%% Any debugging?
+%% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _                 
 %  |  __ \     | |                
@@ -219,5 +258,19 @@ end
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file); 
 end
-end
 
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% (none)

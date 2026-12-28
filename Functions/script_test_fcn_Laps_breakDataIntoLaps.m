@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_breakDataIntoLaps.m
 % tests fcn_Laps_breakDataIntoLaps.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
 
 % REVISION HISTORY:
 %
@@ -40,6 +42,26 @@
 %   % * Added tests 20010 (options in any order) and 20011 (option-name
 %   %   % matching: partial and lower-case names are accepted, misspelled
 %   %   % names error, old positional calls are rejected)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_breakDataIntoLaps
+%   % * Added tests 20012 (wrong inputs) and 20013 (3D zones), which were
+%   %   % only listed under Fail conditions and never ran
+%   % * Fail conditions now use data that exists
+%   % * Tests 20001 to 20005 now plot into their own figure: they checked
+%   %   % that a plot opened, but never asked for one
+%   % * The second figure 20003 is now 20014, so every number is unique
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
+%   % * Removed switched-off plotting blocks from the DEMO cases
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
+%   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways; test 20011 no longer
+%   %   % expects that form to be rejected
 
 % TO-DO:
 %
@@ -71,18 +93,25 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Basic demo');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 dataSetNumber = 9;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleXYData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
 end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [lap_cellArrayOfPaths, entry_traversal, exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     tempXYdata,...
     start_definition,...
@@ -90,8 +119,9 @@ excursion_definition = []; % empty
     ExcursionZone=excursion_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
 assert(isnumeric(entry_traversal));
@@ -109,12 +139,12 @@ assert(isequal(79,length(lap_cellArrayOfPaths{3}(:,1))));
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 % Check the legend: every entry is labeled (no default "dataN" names),
 % and the input, each lap, and each zone appear exactly once
-h_legend = findobj(gcf,'Type','Legend');
-assert(1==length(h_legend));
+h_legend = findobj(figHandle,'Type','Legend');
+assert(isscalar(h_legend));
 legendStrings = h_legend.String;
 assert(~any(startsWith(legendStrings,'data')));
 expectedStrings = {'Input path','Lap 1','Lap 2','Lap 3','Start zone','End zone'};
@@ -122,11 +152,6 @@ for ith_string = 1:length(expectedStrings)
     assert(1==sum(strcmp(legendStrings,expectedStrings{ith_string})));
 end
 
-if 1==0
-    % Plot the lap traversals (should have 3)
-    figNum = 1101;
-    fcn_Laps_plotLapsXY(lap_cellArrayOfPaths,FigNum=figNum);
-end
 
 
 %% DEMO case: Using full argument list
@@ -134,17 +159,24 @@ end
 figNum = 10002;
 titleString = sprintf('DEMO case: Using full argument list');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 9;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleXYData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
 end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [lap_cellArrayOfPaths, entry_traversal, exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     tempXYdata,...
     start_definition,...
@@ -152,8 +184,9 @@ excursion_definition = []; % empty
     ExcursionZone=excursion_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
 assert(isnumeric(entry_traversal));
@@ -170,46 +203,32 @@ assert(isequal(2,length(entry_traversal(:,1))));
 assert(isequal(28,length(exit_traversal(:,1))));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
-if 1==0
-    % Plot the results
-    figNum = 333;
-    figure(figNum);
-    subplot(1,3,1);
-    fcn_Laps_plotLapsXY(lap_cellArrayOfPaths,FigNum=figNum);
-    axis_limits = axis;
-    title('All laps');
-
-    subplot(1,3,2);
-    single_lap.traversal{1} = entry_traversal;
-    fcn_Laps_plotLapsXY(single_lap,FigNum=figNum);
-    axis(axis_limits); % Inheret axis limits from main laps plot
-    title('Entry segment');
-
-    subplot(1,3,3);
-    single_lap.traversal{1} = exit_traversal;
-    fcn_Laps_plotLapsXY(single_lap,FigNum=figNum);
-    axis(axis_limits); % Inheret axis limits from main laps plot
-    title('Exit segment');    
-end
 
 %% DEMO case: Show how a lap is missed if start zone is not big enough
 figNum = 10003;
 titleString = sprintf('DEMO case: Show how a lap is missed if start zone is not big enough');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 dataSetNumber = 9;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleXYData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
-start_definition = [6 3 0 0]; % Radius 10, 3 points must pass near [0,0]
+start_definition = [6 3 0 0]; % Radius 6, 3 points must pass near [0,0]
 end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [lap_cellArrayOfPaths, entry_traversal, exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     tempXYdata,...
     start_definition,...
@@ -217,8 +236,9 @@ excursion_definition = []; % empty
     ExcursionZone=excursion_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
 assert(isnumeric(entry_traversal));
@@ -232,30 +252,32 @@ assert(isequal(86,length(lap_cellArrayOfPaths{1}(:,1))));
 assert(isequal(78,length(lap_cellArrayOfPaths{2}(:,1))));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
-if 1==0
-    % Plot the lap traversals (should have 2)
-    figNum = 444;
-    fcn_Laps_plotLapsXY(lap_cellArrayOfPaths,FigNum=figNum);
-end
 
 %% DEMO case: Show the use of segment definition
 figNum = 10004;
 titleString = sprintf('DEMO case: Show the use of segment definition');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 dataSetNumber = 9;
 
 % Load some test data 
-tempXYdata = fcn_INTERNAL_loadExampleXYData(dataSetNumber);
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1); % nine sample paths, in meters
+tempXYdata = sampleLaps{dataSetNumber};
 
 
 start_definition = [10 0; -10 0]; % start at [10 0], end at [-10 0]
 end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
 excursion_definition = []; % empty
 
+% The call, exactly as you would type it:
+%   tempXYdata: the path to break up, as X and Y, defined above
+%   start_definition: where a lap starts: [radius num_points X Y] or [Xstart Ystart; Xend Yend]
+%   EndZone: where a lap ends, written like the start zone ([] uses the start zone)
+%   ExcursionZone: a zone to reach before a lap can end ([] for none)
+%   FigNum: the figure to plot into (omit it for no plot)
 [lap_cellArrayOfPaths, entry_traversal, exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     tempXYdata,...
     start_definition,...
@@ -263,8 +285,9 @@ excursion_definition = []; % empty
     ExcursionZone=excursion_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
 assert(isnumeric(entry_traversal));
@@ -279,13 +302,8 @@ assert(isequal(97,length(lap_cellArrayOfPaths{2}(:,1))));
 assert(isequal(78,length(lap_cellArrayOfPaths{3}(:,1))));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
-if 1==0
-    % Plot the lap traversals (should have 2)
-    figNum = 5555;
-    fcn_Laps_plotLapsXY(lap_cellArrayOfPaths,FigNum=figNum);
-end
 
 %% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -299,13 +317,17 @@ end
 %                                                    
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
 
 %% TEST case: Returns nothing since there is no portion of the path in the
 % criteria
 figNum = 20001;
-titleString = sprintf('DEMO case: call the function to show it operating on the 9th data set');
+titleString = sprintf('TEST case: Returns nothing since there is no portion of the path in the criteria');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 input_path = [-1 1; 1 1];
@@ -313,9 +335,10 @@ start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
 
 [lap_cellArrayOfPaths, entry_traversal,exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     input_path,...
-    start_definition);
+    start_definition,...
+    FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -331,21 +354,22 @@ assert(isequal(entry_traversal,input_path));
 assert(isempty(exit_traversal));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Returns nothing since there is one point in criteria
 figNum = 20002;
 titleString = sprintf('TEST case: Returns nothing since there is one point in criteria');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 input_path = [-1 1; 0 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
 [lap_cellArrayOfPaths, entry_traversal,exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     input_path,...
-    start_definition);
+    start_definition,...
+    FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -361,13 +385,13 @@ assert(isequal(entry_traversal,input_path));
 assert(isempty(exit_traversal));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Returns nothing since there is only two points in criteria
 figNum = 20003;
 titleString = sprintf('TEST case: Returns nothing since there is only two points in criteria');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 
@@ -375,9 +399,10 @@ input_path = [-1 1; 0 0; 0.1 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
 [lap_cellArrayOfPaths, entry_traversal,exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     input_path,...
-    start_definition);
+    start_definition,...
+    FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -393,13 +418,13 @@ assert(isequal(entry_traversal,input_path));
 assert(isempty(exit_traversal));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Returns nothing since the minimum point is at the start
-figNum = 20003;
+figNum = 20014;
 titleString = sprintf('TEST case: Returns nothing since the minimum point is at the start');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % and so there is no strong minimum inside the zone
@@ -407,9 +432,10 @@ input_path = [-1 1; 0 0; 0.01 0; 0.02 0; 0.03 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
 [lap_cellArrayOfPaths, entry_traversal,exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     input_path,...
-    start_definition);
+    start_definition,...
+    FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -425,13 +451,13 @@ assert(isequal(entry_traversal,input_path));
 assert(isempty(exit_traversal));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Returns nothing since the minimum point is at the end
 figNum = 20004;
 titleString = sprintf('TEST case: Returns nothing since the minimum point is at the end');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % and so there is no strong minimum inside the zone
@@ -439,9 +465,10 @@ input_path = [-1 1; -0.03 0; -0.02 0; -0.01 0; 0 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
 [lap_cellArrayOfPaths, entry_traversal,exit_traversal] = fcn_Laps_breakDataIntoLaps(...
     input_path,...
-    start_definition);
+    start_definition,...
+    FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -457,17 +484,16 @@ assert(isequal(entry_traversal,input_path));
 assert(isempty(exit_traversal));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Returns nothing since the path doesn't come back to start
 figNum = 20005;
 titleString = sprintf('TEST case: Returns nothing since the path doesn''t come back to start');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % There is no end after the start
-figNum = 123;
 input_path = [-1 1; -0.03 0; -0.02 0; 0 0; 0.1 0; 1 1];
 start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
 
@@ -476,7 +502,7 @@ start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
     start_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -492,13 +518,13 @@ assert(isequal(entry_traversal,input_path));
 assert(isempty(exit_traversal));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Returns nothing since the end is incomplete
 figNum = 20006;
 titleString = sprintf('TEST case: Returns nothing since the end is incomplete');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -517,7 +543,7 @@ start_definition = [0.2 3 0 0]; % Located at [0,0] with radius 0.2, 3 points
     start_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -533,13 +559,13 @@ assert(isequal(entry_traversal,input_path));
 assert(isempty(exit_traversal));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Show that the start and end points can overlap by their boundaries
 figNum = 20007;
 titleString = sprintf('TEST case: Show that the start and end points can overlap by their boundaries');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 
@@ -561,7 +587,7 @@ end_definition = [0.5 3 0.5 0]; % Located at [0.5,0] with radius 0.5, 3 points
     EndZone=end_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -576,13 +602,13 @@ assert(isequal(Nlaps,length(lap_cellArrayOfPaths)));
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Show that the start and end points can be at the absolute ends
 figNum = 20008;
 titleString = sprintf('TEST case: Show that the start and end points can be at the absolute ends');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -604,7 +630,7 @@ end_definition = [0.5 3 1 0]; % Located at [1,0] with radius 0.5, 3 points
     EndZone=end_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -618,13 +644,13 @@ assert(isequal(Nlaps,length(lap_cellArrayOfPaths)));
 % Check variable values
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% TEST case: Check the 3D case
 figNum = 20009;
 titleString = sprintf('TEST case:  Check the 3D case');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Create some data to plot
@@ -643,7 +669,7 @@ excursion_definition = []; % empty
     ExcursionZone=excursion_definition,...
     FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(lap_cellArrayOfPaths));
@@ -688,7 +714,7 @@ assert(isequal(size(entry_traversal,1), size(entry2D,1)));
 assert(isequal(size(exit_traversal,1), size(exit2D,1)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 
 
@@ -724,9 +750,9 @@ assert(isequal(exitInOneOrder, exitInOtherOrder));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-%% TEST case: How option names are matched, and old positional calls are rejected
+%% TEST case: How option names are matched
 figNum = 20011;
-titleString = sprintf('TEST case: How option names are matched, and old positional calls are rejected');
+titleString = sprintf('TEST case: How option names are matched');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
@@ -748,28 +774,173 @@ lapsWithLowerCaseName = fcn_Laps_breakDataIntoLaps(tempXYdata, start_definition,
 assert(isequal(lapsWithFullName, lapsWithLowerCaseName));
 
 % A misspelled name that is not the start of any option name is an error,
-% even in fast mode, because the arguments block always checks option names
-didError = false;
+% even in fast mode
+errorID = '';
 try
     fcn_Laps_breakDataIntoLaps(tempXYdata, start_definition, EndZoen=end_definition, FigNum=-1);
-catch
-    didError = true;
+catch ME
+    errorID = ME.identifier;
 end
-assert(didError);
-
-% The old positional style for optional inputs is no longer accepted
-didError = false;
-try
-    fcn_Laps_breakDataIntoLaps(tempXYdata, start_definition, end_definition, [], -1);
-catch
-    didError = true;
-end
-assert(didError);
+assert(strcmp(errorID,'Laps:breakDataIntoLaps:unknownOption'));
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+%% TEST case: wrong inputs give an error
+figNum = 20012;
+titleString = sprintf('TEST case: wrong inputs give an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+tempXYdata = fcn_INTERNAL_loadExampleXYData(9);
+goodZone = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
+wrongZones = {
+    [1 2];      % Not a point zone and not a segment zone
+    [-1 2 3 4]; % Radius is negative
+    [0 2 3 4];  % Radius is zero
+    [1 0 3 4];  % Number of points is zero
+    };
+
+for ith_zone = 1:length(wrongZones)
+    % As the start zone
+    errorMessage = '';
+    try
+        fcn_Laps_breakDataIntoLaps(tempXYdata, wrongZones{ith_zone});
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,'start_definition input must be a zone type'));
+
+    % As the end zone
+    errorMessage = '';
+    try
+        fcn_Laps_breakDataIntoLaps(tempXYdata, goodZone, EndZone=wrongZones{ith_zone});
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,'end_definition input must be a zone type'));
+
+    % As the excursion zone
+    errorMessage = '';
+    try
+        fcn_Laps_breakDataIntoLaps(tempXYdata, goodZone, ExcursionZone=wrongZones{ith_zone});
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,'excursion_definition input must be a zone type'));
+end
+
+%% TEST case: 3D zones give the same laps as 2D zones (warnings are expected)
+figNum = 20013;
+titleString = sprintf('TEST case: 3D zones give the same laps as 2D zones (warnings are expected)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+tempXYdata = fcn_INTERNAL_loadExampleXYData(9);
+
+% Start as a segment zone, end as a point zone, both with an added Z value
+expectedLaps = fcn_Laps_breakDataIntoLaps(...
+    tempXYdata, [10 0; -10 0], EndZone=[30 3 0 -60]);
+lastwarn('');
+actualLaps = fcn_Laps_breakDataIntoLaps(...
+    tempXYdata, [10 0 5; -10 0 5], EndZone=[30 3 0 -60 5]);
+assert(contains(lastwarn,'flattened into 2D'));
+assert(isequal(3,length(actualLaps)));
+assert(isequal(expectedLaps,actualLaps));
+
+% Start and excursion as point zones, both with an added Z value
+expectedLaps = fcn_Laps_breakDataIntoLaps(...
+    tempXYdata, [10 3 0 0], ExcursionZone=[30 3 0 -60]);
+lastwarn('');
+actualLaps = fcn_Laps_breakDataIntoLaps(...
+    tempXYdata, [10 3 0 0 5], ExcursionZone=[30 3 0 -60 5]);
+assert(contains(lastwarn,'flattened into 2D'));
+assert(~isempty(actualLaps));
+assert(isequal(expectedLaps,actualLaps));
+
+
+%% TEST case: wrong paths are errors with their own ID
+figNum = 20015;
+titleString = sprintf('TEST case: wrong paths are errors with their own ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+wrongPaths = {
+    [0 0];        % Only one point
+    [0 0; NaN 1]; % A NaN
+    ones(5,4);    % Four columns
+    'abc';        % Not numbers
+    };
+for ith_case = 1:length(wrongPaths)
+    errorID = '';
+    try
+        fcn_Laps_breakDataIntoLaps(wrongPaths{ith_case}, [1 3 0 0]);
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:breakDataIntoLaps:badPath'));
+end
+
+%% TEST case: optional inputs by position, the older form, give the same results
+figNum = 20016;
+titleString = sprintf('TEST case: optional inputs by position, the older form, give the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+tempXYdata = fcn_INTERNAL_loadExampleXYData(9);
+startZone     = [10 3 0 0];   % Radius 10, 3 points must pass near [0,0]
+endZone       = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
+excursionZone = [30 3 0 -60]; % The same place, used as an excursion
+
+% One optional input: the end zone
+[laps1, entry1, exit1] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, endZone);
+[laps2, entry2, exit2] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, EndZone=endZone);
+assert(isequal(3,length(laps1)));
+assert(isequal({laps1,entry1,exit1},{laps2,entry2,exit2}));
+
+% Two: the end zone and the excursion zone; [] leaves the end zone out
+[laps1, entry1, exit1] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], excursionZone);
+[laps2, entry2, exit2] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, ExcursionZone=excursionZone);
+assert(~isempty(laps1));
+assert(isequal({laps1,entry1,exit1},{laps2,entry2,exit2}));
+
+% Three: fast mode, which opens no figure
+[laps3, entry3, exit3] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], excursionZone, -1);
+assert(isequal({laps1,entry1,exit1},{laps3,entry3,exit3}));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+% Three: a figure number, which plots into that figure
+laps4 = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], excursionZone, figNum);
+assert(isequal(laps1,laps4));
+figHandle = findall(groot,'Type','figure','Number',figNum);
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: the same input given both ways is an error
+figNum = 20017;
+titleString = sprintf('TEST case: the same input given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+tempXYdata = fcn_INTERNAL_loadExampleXYData(9);
+startZone = [10 3 0 0];
+endZone   = [30 3 0 -60];
+callsGivenTwice = {
+    @() fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, endZone, EndZone=endZone);
+    @() fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], endZone, ExcursionZone=endZone);
+    @() fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], [], -1, FigNum=-1);
+    };
+for ith_call = 1:length(callsGivenTwice)
+    errorID = '';
+    try
+        callsGivenTwice{ith_call}();
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:breakDataIntoLaps:givenTwice'));
+end
+
+% An input left out with [] may be given by name, and forms can be mixed
+laps1 = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], EndZone=endZone);
+laps2 = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, endZone, FigNum=-1);
+assert(isequal(3,length(laps1)));
+assert(isequal(laps1,laps2));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -869,7 +1040,7 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Compare speeds of normal mode, checks off by environment variable, and fast mode
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum);
@@ -887,7 +1058,9 @@ excursion_definition = []; % empty
 
 Niterations = 50;
 
-% Do calculation without pre-calculation
+fprintf(1,'Timing %.0f calls in each of three modes (less than 1 s)...\n', Niterations);
+
+% Normal mode
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -901,7 +1074,7 @@ for ith_test = 1:Niterations
 end
 slow_method = toc;
 
-% Do calculation with pre-calculation, FAST_MODE on
+% Fast mode, FigNum=-1
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -982,49 +1155,53 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG
+% (none yet)
+
 %% Fail conditions
+% These run as tests 20012 and 20013 above
 if 1==0
-    
+    tempXYdata = fcn_INTERNAL_loadExampleXYData(9);
+
     %% Fails because start_definition is not correct type
     start_definition = [1 2];
     [lap_cellArrayOfPaths, input_and_exit_traversals] = fcn_Laps_breakDataIntoLaps(...
-        single_lap.traversal{1},...
+        tempXYdata,...
         start_definition); %#ok<*ASGLU>
     
     %% Fails because start_definition is not correct type
     % Radius input is negative
     start_definition = [-1 2 3 4];
     [lap_cellArrayOfPaths, input_and_exit_traversals] = fcn_Laps_breakDataIntoLaps(...
-        single_lap.traversal{1},...
+        tempXYdata,...
         start_definition); 
 
     %% Fails because start_definition is not correct type
     % Radius input is negative
     start_definition = [0 2 3 4];
     [lap_cellArrayOfPaths, input_and_exit_traversals] = fcn_Laps_breakDataIntoLaps(...
-        single_lap.traversal{1},...
+        tempXYdata,...
         start_definition); 
     
     %% Fails because start_definition is not correct type
     % Num_inputs input is not positive
     start_definition = [1 0 3 4];
     [lap_cellArrayOfPaths, input_and_exit_traversals] = fcn_Laps_breakDataIntoLaps(...
-        single_lap.traversal{1},...
+        tempXYdata,...
         start_definition); 
     
     %% Warning because start_definition is 3D not 2D
     % Start_zone definition is a 3D point [radius num_points X Y Z]
     start_definition = [1 2 3 4 5];
     [lap_cellArrayOfPaths, input_and_exit_traversals] = fcn_Laps_breakDataIntoLaps(...
-        single_lap.traversal{1},...
+        tempXYdata,...
         start_definition); 
     
     %% Warning because start_definition is 3D not 2D
     % Start_zone definition is a 3D point [X Y Z; X Y Z]
     start_definition = [1 2 3; 4 5 6];
     [lap_cellArrayOfPaths, input_and_exit_traversals] = fcn_Laps_breakDataIntoLaps(...
-        single_lap.traversal{1},...
+        tempXYdata,...
         start_definition); 
     
     %% Warning because end_definition is 3D not 2D
@@ -1033,7 +1210,7 @@ if 1==0
     end_definition = [1 2 3 4 5];
 
     [lap_cellArrayOfPaths, input_and_exit_traversals] = fcn_Laps_breakDataIntoLaps(...
-        single_lap.traversal{1},...
+        tempXYdata,...
         start_definition,...
         EndZone=end_definition); 
     
@@ -1044,7 +1221,7 @@ if 1==0
     excursion_definition = [1 2 3 4 5];
 
     [lap_cellArrayOfPaths, input_and_exit_traversals] = fcn_Laps_breakDataIntoLaps(...
-        single_lap.traversal{1},...
+        tempXYdata,...
         start_definition,...
         EndZone=end_definition,...
         ExcursionZone=excursion_definition); 
@@ -1060,9 +1237,9 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% fcn_INTERNAL_loadExampleData
+%% fcn_INTERNAL_loadExampleXYData
 function tempXYdata = fcn_INTERNAL_loadExampleXYData(dataSetNumber)
 % Call the function to fill in an array of "path" type
 laps_array = fcn_Laps_fillSampleLaps(FigNum=-1);
@@ -1070,7 +1247,7 @@ laps_array = fcn_Laps_fillSampleLaps(FigNum=-1);
 % Use the last data
 tempXYdata = laps_array{dataSetNumber};
 
-end % Ends fcn_INTERNAL_loadExampleData
+end % Ends fcn_INTERNAL_loadExampleXYData
 
 %% fcn_INTERNAL_loadExampleXYZData
 function tempXYZdata = fcn_INTERNAL_loadExampleXYZData(dataSetNumber)

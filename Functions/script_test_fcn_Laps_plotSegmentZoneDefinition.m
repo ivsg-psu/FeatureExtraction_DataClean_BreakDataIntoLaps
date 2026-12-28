@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_plotSegmentZoneDefinition.m
 % Tests fcn_Laps_plotSegmentZoneDefinition.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
        
 % REVISION HISTORY:
 %
@@ -26,6 +28,23 @@
 %   %   % current figure, matching its title
 %   % * Added case 10007: figNum of -1, and DisplayName labels
 %   % * Converted calls to Name=Value optional inputs (PlotStyle, FigNum)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_plotSegmentZoneDefinition
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
+%   % * Removed commented-out code from the fast-mode section
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_plotSegmentZoneDefinition
+%   % * The option PlotStyle is now named LineSpec
+%   % * Plot styles are also tested with [] as the figure, in both forms
 
 % TO-DO:
 %
@@ -58,14 +77,18 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: basic demo');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % For it to use defaults
+% The call, exactly as you would type it:
+%   [1 2; 3 4]: the zone: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for the current figure)
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4], FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
 
@@ -76,21 +99,24 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Call the plot command without figure number to show it defaults to last figure
 figNum = 10002;
 titleString = sprintf('DEMO case: Call the plot command without figure number to show it defaults to last figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % For it to use defaults
+% The call, exactly as you would type it:
+%   [1 2; 3 4]: the zone: [Xstart Ystart; Xend Yend]
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4]);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
 
@@ -101,24 +127,27 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?;
 
 % Make sure plot went into the current figure, not a new one
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Show that can set the color
 figNum = 10003;
 titleString = sprintf('DEMO case: Show that can set the color');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % First, put it into our figure
-% to show that it will auto-label the axes and create a new figure (NOT
-% figure 11 here) to plot the data.
-figure(11);
+figure(10011); % another figure is the current one: FigNum decides where the plot goes
 plotStyle = 'b.-';
-cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],PlotStyle=plotStyle,FigNum=figNum);
-axis([-5 5 -5 5]);
+% The call, exactly as you would type it:
+%   [1 2; 3 4]: the zone: [Xstart Ystart; Xend Yend]
+%   LineSpec: the line style and color, as for plot
+%   FigNum: the figure to plot into (omit it for the current figure)
+cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],LineSpec=plotStyle,FigNum=figNum);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
 
@@ -129,20 +158,24 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Show that can set the figure without specifying plot color
 figNum = 10004;
 titleString = sprintf('DEMO case: Show that can set the figure without specifying plot color');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % leave the plot style empty
+% The call, exactly as you would type it:
+%   [1 2; 3 4]: the zone: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for the current figure)
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],FigNum=figNum);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
 
@@ -153,22 +186,25 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Call the plot command to show how it works. First, put it into our figure
 figNum = 10005;
 titleString = sprintf('DEMO case: Call the plot command to show how it works. First, put it into our figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
-% to show that it will auto-label the axes and create a new figure (NOT
-% figure 11 here) to plot the data.
-figNum = 11121;
-plotStyle = 'g.-.';
-cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],PlotStyle=plotStyle,FigNum=figNum);
+% The call names the figure to plot into
+plotStyle = 'g.-';
+% The call, exactly as you would type it:
+%   [1 2; 3 4]: the zone: [Xstart Ystart; Xend Yend]
+%   LineSpec: the line style and color, as for plot
+%   FigNum: the figure to plot into (omit it for the current figure)
+cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],LineSpec=plotStyle,FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
 
@@ -179,19 +215,24 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Call to show coloring
 figNum = 10006;
 titleString = sprintf('DEMO case: Call to show coloring');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 plotStyle = 'r.-';
-cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],PlotStyle=plotStyle,FigNum=figNum);
+% The call, exactly as you would type it:
+%   [1 2; 3 4]: the zone: [Xstart Ystart; Xend Yend]
+%   LineSpec: the line style and color, as for plot
+%   FigNum: the figure to plot into (omit it for the current figure)
+cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4],LineSpec=plotStyle,FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Check variable types
 assert(iscell(cellArrayOfPlotHandles));
 
@@ -202,17 +243,21 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Are the laps starting at expected points?
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: figNum of -1 skips input checks and plots into the current figure
 figNum = 10007;
 titleString = sprintf('DEMO case: figNum of -1 skips input checks and plots into the current figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
+% The call, exactly as you would type it:
+%   [1 2; 3 4]: the zone: [Xstart Ystart; Xend Yend]
+%   FigNum: the figure to plot into (omit it for the current figure)
 cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition([1 2; 3 4], FigNum=-1);
-axis([-5 5 -5 5]);
+axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
+% For automatic testing only: check the results
 % Plot went into the current figure, which is figNum
 fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 
@@ -220,10 +265,113 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 assert(strcmp(get(cellArrayOfPlotHandles{1},'DisplayName'),'Segment zone definition'));
 assert(strcmp(get(cellArrayOfPlotHandles{2},'DisplayName'),'Segment zone direction'));
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: wrong zones are errors with their own ID
+figNum = 20001;
+titleString = sprintf('TEST case: wrong zones are errors with their own ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+wrongZones = {
+    [1 2 3; 4 5 6]; % Three columns
+    [1 2];          % One row
+    [1 2; 3 NaN];   % A NaN
+    ['ab'; 'cd'];   % Not numbers
+    };
+for ith_case = 1:length(wrongZones)
+    errorID = '';
+    try
+        fcn_Laps_plotSegmentZoneDefinition(wrongZones{ith_case});
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:plotSegmentZoneDefinition:badZone'));
+end
+
+%% TEST case: plot style and figure number by position, the older form, give the same plot
+figNum = 20002;
+titleString = sprintf('TEST case: plot style and figure number by position, the older form, give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+otherFigure = figure(200021); clf(otherFigure); % Now the current figure
+
+zoneDefinition = [1 2; 3 4];
+looks = {'Color','LineStyle','Marker','LineWidth','XData','YData'}; % What is compared
+
+% The style 'p' (a star marker) guards the option names: MATLAB accepts
+% shortened names, so no option may have a name that starts with a style
+for plotStyle = {'g', 'r-', 'b--', 'p', []} % [] leaves the style out
+    % Style and figure number: the plot goes into that figure
+    clf(figHandle);
+    oldHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, plotStyle{1}, figNum);
+    oldLook = get(oldHandles{1},looks);
+    assert(isequal(figHandle,ancestor(oldHandles{1},'figure')));
+    clf(figHandle);
+    newHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, LineSpec=plotStyle{1}, FigNum=figNum);
+    assert(isequal(oldLook,get(newHandles{1},looks)));
+
+    % Style only, then style and -1: the plot goes into the current figure
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    oldHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, plotStyle{1});
+    assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
+    assert(isequal(oldLook,get(oldHandles{1},looks)));
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    oldHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, plotStyle{1}, -1);
+    assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
+    assert(isequal(oldLook,get(oldHandles{1},looks)));
+
+    % Style and [] as the figure, in both forms: also the current figure
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    oldHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, plotStyle{1}, []);
+    assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
+    assert(isequal(oldLook,get(oldHandles{1},looks)));
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    newHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, LineSpec=plotStyle{1}, FigNum=[]);
+    assert(isequal(otherFigure,ancestor(newHandles{1},'figure')));
+    assert(isequal(oldLook,get(newHandles{1},looks)));
+end
+close(otherFigure);
+
+%% TEST case: the same input given both ways is an error
+figNum = 20003;
+titleString = sprintf('TEST case: the same input given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+zoneDefinition = [1 2; 3 4];
+callsGivenTwice = {
+    @() fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, 'g', LineSpec='r');
+    @() fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, 'g', figNum, FigNum=figNum);
+    @() fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, 'p', figNum, FigNum=figNum);
+    };
+for ith_call = 1:length(callsGivenTwice)
+    errorID = '';
+    try
+        callsGivenTwice{ith_call}();
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:plotSegmentZoneDefinition:givenTwice'));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -242,174 +390,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases (there are no fast modes for plotting functions) \n');
-% 
-% %% Basic example - NO FIGURE
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% [cell_array_of_lap_indices, ...
-%     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%     fcn_Laps_breakDataIntoLapIndices(...
-%         tempXYdata,...
-%         start_definition,...
-%         EndZone=end_definition,...
-%         ExcursionZone=excursion_definition,...
-%         FigNum=[]);
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic fast mode - NO FIGURE, FAST MODE
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% [cell_array_of_lap_indices, ...
-%     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%     fcn_Laps_breakDataIntoLapIndices(...
-%         tempXYdata,...
-%         start_definition,...
-%         EndZone=end_definition,...
-%         ExcursionZone=excursion_definition,...
-%         FigNum=-1);
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum);
-% close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% 
-% Niterations = 50;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [cell_array_of_lap_indices, ...
-%         cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%         fcn_Laps_breakDataIntoLapIndices(...
-%             tempXYdata,...
-%             start_definition,...
-%             EndZone=end_definition,...
-%             ExcursionZone=excursion_definition,...
-%             FigNum=[]);
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [cell_array_of_lap_indices, ...
-%         cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%         fcn_Laps_breakDataIntoLapIndices(...
-%             tempXYdata,...
-%             start_definition,...
-%             EndZone=end_definition,...
-%             ExcursionZone=excursion_definition,...
-%             FigNum=-1);
-% end
-% fast_method = toc;
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
+% (none: a plotting function always plots. FigNum=-1 is tested above)
 
 
 %% BUG cases
@@ -428,7 +409,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases (there are no fast modes for plottin
 
 % close all;
 
-%% BUG 
+%% BUG
+% (none yet)
+
 %% Fail conditions
 if 1==0
     
@@ -444,7 +427,7 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_checkPlotHandles
 function fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, Nexpected, figNumExpected)

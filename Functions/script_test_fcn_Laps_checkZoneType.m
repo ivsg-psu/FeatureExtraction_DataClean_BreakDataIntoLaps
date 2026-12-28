@@ -1,5 +1,7 @@
 % script_test_fcn_Laps_checkZoneType.m
 % tests fcn_Laps_checkZoneType.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
 
 % REVISION HISTORY:
 %
@@ -19,6 +21,21 @@
 %   % * Converted calls to Name=Value optional inputs
 %   % * Speed comparison now also times input checks turned off by
 %   %   % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_checkZoneType
+%   % * Added tests 20001 (3D zones) and 20002 (wrong zones), which were
+%   %   % only listed under Fail conditions and never ran
+%   % * Test script template v1.2: each case keeps its figure's handle and
+%   %   % checks that figure, not gcf, which can change in hidden runs
+%   % * Each DEMO case explains the inputs of its call and can be copied as it
+%   %   % is; lines only the test needs are marked
+%   % * The TEST section starts as in the template
+%   % * The empty BUG section says so
+%   % * The FAST section no longer says there is no fast mode
+%   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -52,45 +69,151 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Multiple laps');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 zoneDefinition = [2 3 0 0]; % Radius of 2, 3 points, centered at 0 0
+% The call, exactly as you would type it:
+%   zoneDefinition: the zone to check, defined above
+%   'start_definition': a name for the zone, used in error messages
+%   FigNum: not used for plotting; -1 is fast mode
 [flag_start_is_a_point_type, output_start_zone_definition] = ...
     fcn_Laps_checkZoneType(zoneDefinition, 'start_definition', FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Make sure its type is correct
 assert(isequal(1,flag_start_is_a_point_type))
 
 % Make sure the output is correct
 assert(isequal(output_start_zone_definition,[2 3 0 0]))
 
-% Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+% This function plots nothing, so the figure stays without axes
+assert(isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: Standard call for segment-type
 figNum = 10002;
 titleString = sprintf('DEMO case: Standard call for segment-type');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 zoneDefinition = [2 3; 0 0]; % starts at 2 3, ends at 0 0
+% The call, exactly as you would type it:
+%   zoneDefinition: the zone to check, defined above
+%   'start_definition': a name for the zone, used in error messages
+%   FigNum: not used for plotting; -1 is fast mode
 [flag_start_is_a_point_type, output_start_zone_definition] = ...
     fcn_Laps_checkZoneType(zoneDefinition, 'start_definition', FigNum=figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
+% For automatic testing only: check the results
 % Make sure its type is correct
 assert(isequal(0,flag_start_is_a_point_type))
 
 % Make sure the output is correct
 assert(isequal(output_start_zone_definition,[2 3; 0 0]))
 
-% Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+% This function plots nothing, so the figure stays without axes
+assert(isempty(findobj(figHandle,'Type','axes')));
+
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: 3D zones are flattened to 2D (two warnings are expected)
+figNum = 20001;
+titleString = sprintf('TEST case: 3D zones are flattened to 2D (two warnings are expected)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Point zone in 3D: [radius num_points X Y Z]
+lastwarn('');
+[flag_start_is_a_point_type, output_start_zone_definition] = ...
+    fcn_Laps_checkZoneType([2 3 0 0 0], 'start_definition');
+assert(contains(lastwarn,'flattened into 2D'));
+assert(isequal(1,flag_start_is_a_point_type))
+assert(isequal(output_start_zone_definition,[2 3 0 0]))
+
+% Segment zone in 3D: [X_start Y_start Z_start; X_end Y_end Z_end]
+lastwarn('');
+[flag_start_is_a_point_type, output_start_zone_definition] = ...
+    fcn_Laps_checkZoneType([2 3 0; 0 0 0], 'start_definition');
+assert(contains(lastwarn,'flattened into 2D'));
+assert(isequal(0,flag_start_is_a_point_type))
+assert(isequal(output_start_zone_definition,[2 3; 0 0]))
+
+%% TEST case: wrong zones give an error that names the input
+figNum = 20002;
+titleString = sprintf('TEST case: wrong zones give an error that names the input');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+wrongZones = {
+    [2 3];                % Point zone without a center
+    [2 3 4 5 6 7 8];      % Point zone with too many columns
+    [2 3 0 4; 0 0 0 0];   % Segment zone with too many columns
+    [2; 3];               % Segment zone with too few columns
+    [-1 2 3 4];           % Radius is negative
+    [0 2 3 4];            % Radius is zero
+    [1 0 3 4];            % Number of points is zero
+    [1 2.5 3 4];          % Number of points is not an integer
+    };
+
+for ith_zone = 1:length(wrongZones)
+    % The zone is checked in normal mode and in fast mode
+    for thisFigNum = {[], -1}
+        errorMessage = '';
+        try
+            fcn_Laps_checkZoneType(wrongZones{ith_zone}, 'start_definition', FigNum=thisFigNum{1});
+        catch ME
+            errorMessage = ME.message;
+        end
+        assert(contains(errorMessage,'start_definition input must be a zone type'));
+    end
+end
+
+%% TEST case: the figure number by position, the older form, gives the same results
+figNum = 20003;
+titleString = sprintf('TEST case: the figure number by position, the older form, gives the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+zones = {[5 3 1 2]; [1 2; 3 4]}; % A point zone and a segment zone
+for ith_zone = 1:length(zones)
+    [expectedFlag, expectedZone] = fcn_Laps_checkZoneType(zones{ith_zone}, 'start_definition', FigNum=-1);
+    for oldFigNum = {-1, [], figNum} % Fast mode, left out, and a figure number
+        [actualFlag, actualZone] = fcn_Laps_checkZoneType(zones{ith_zone}, 'start_definition', oldFigNum{1});
+        assert(isequal(expectedFlag,actualFlag));
+        assert(isequal(expectedZone,actualZone));
+    end
+end
+
+%% TEST case: the figure number given both ways is an error
+figNum = 20004;
+titleString = sprintf('TEST case: the figure number given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+errorID = '';
+try
+    fcn_Laps_checkZoneType([5 3 1 2], 'start_definition', -1, FigNum=-1);
+catch ME
+    errorID = ME.identifier;
+end
+assert(strcmp(errorID,'Laps:checkZoneType:givenTwice'));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -107,7 +230,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 % Figures start with 8
 
 close all;
-fprintf(1,'Figure: 8XXXXXX: FAST mode cases (there are no fast modes for plotting functions) \n');
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Basic example - NO FIGURE
 figNum = 80001;
@@ -149,7 +272,7 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Compare speeds of normal mode, checks off by environment variable, and fast mode
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum);
@@ -159,7 +282,9 @@ zoneDefinition = [2 3 0 0]; % Radius of 2, 3 points, centered at 0 0
 
 Niterations = 50;
 
-% Do calculation without pre-calculation
+fprintf(1,'Timing %.0f calls in each of three modes (less than 1 s)...\n', Niterations);
+
+% Normal mode
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -168,7 +293,7 @@ for ith_test = 1:Niterations
 end
 slow_method = toc;
 
-% Do calculation with pre-calculation, FAST_MODE on
+% Fast mode, FigNum=-1
 tic;
 for ith_test = 1:Niterations
     % Call the function
@@ -240,8 +365,8 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
-
+%% BUG
+% (none yet)
 
 %% Fail conditions
 if 1==0
@@ -303,5 +428,5 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

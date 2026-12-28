@@ -1,6 +1,9 @@
 function varargout = fcn_Laps_breakDataIntoLaps(...
     input_path,...
     start_definition,...
+    endZoneByPosition,...
+    excursionZoneByPosition,...
+    figNumByPosition,...
     options)
 % fcn_Laps_breakDataIntoLaps
 % Given an input path, breaks the data into laps using the XY data of the
@@ -53,12 +56,18 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
 %
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
+%
 % INPUTS:
 %
 %      input_path: a N x 2 or N x 3 set of coordinates representing the
 %      [X Y] or [X Y Z] coordinates, in sequence, of a path that is to be
 %      broken up into laps. Only the XY columns are used to detect laps;
-%      all columns are kept in the outputs.
+%      all columns are kept in the outputs. The path can be in any flat X-Y
+%      frame and any one unit of length, as long as the zones use the same
+%      frame and unit.
 %
 %      start_definition: the condition, defined as a point/radius or line
 %      segment, defining the start condition to break the data into laps.
@@ -109,7 +118,6 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Laps_checkZoneType
 %      fcn_Laps_breakDataIntoLapIndices
 %      fcn_Laps_plotLapsXY
@@ -122,6 +130,8 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 %
 % This function was written on 2022_04_03 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 
 % REVISION HISTORY:
@@ -190,6 +200,21 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 % 2026_11_29 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_Laps_breakDataIntoLaps
 %   % * Renamed internal functions to the fcn_INTERNAL_ prefix
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_breakDataIntoLaps
+%   % * Header states the units; no change to the code
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_breakDataIntoLaps
+%   % * The option PlotStyle of the zone plotting functions is now LineSpec
 
 % TO-DO:
 %
@@ -206,9 +231,40 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 arguments
     input_path
     start_definition
+    endZoneByPosition = [] % Older form: the optional inputs by position
+    excursionZoneByPosition = []
+    figNumByPosition = []
     options.EndZone = []       % Zone that ends a lap; [] uses the start zone
     options.ExcursionZone = [] % Zone that must be reached mid-lap; [] for none
     options.FigNum = []        % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(endZoneByPosition)
+    if ischar(endZoneByPosition) || isstring(endZoneByPosition) % A misspelled option name lands here
+        error('Laps:breakDataIntoLaps:unknownOption', ...
+            '%s is not an option of this function. The options are EndZone, ExcursionZone, FigNum.', endZoneByPosition);
+    end
+    if ~isempty(options.EndZone)
+        error('Laps:breakDataIntoLaps:givenTwice', ...
+            'The end zone is given twice: by position and as EndZone. Give it once.');
+    end
+    options.EndZone = endZoneByPosition;
+end
+if ~isempty(excursionZoneByPosition)
+    if ~isempty(options.ExcursionZone)
+        error('Laps:breakDataIntoLaps:givenTwice', ...
+            'The excursion zone is given twice: by position and as ExcursionZone. Give it once.');
+    end
+    options.ExcursionZone = excursionZoneByPosition;
+end
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:breakDataIntoLaps:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
@@ -260,7 +316,11 @@ if 0==flag_max_speed
         % arguments block above
 
         % Check the input_path variables
-        fcn_DebugTools_checkInputsToFunctions(input_path, 'path2or3D');
+        if ~isnumeric(input_path) || ~ismatrix(input_path) || ~any(size(input_path,2)==[2 3]) || ...
+                size(input_path,1)<2 || any(isnan(input_path(:)))
+            error('Laps:breakDataIntoLaps:badPath', ...
+                'input_path must be an N x 2 or N x 3 matrix of points, with N of at least 2 and no NaN.');
+        end
 
         % NOTE: the zone definitions are checked below
     end
@@ -383,14 +443,15 @@ end
 if flag_do_plots
 
     % plot the final XY result
-    figure(figNum);
-    clf;
+    figHandle = figure(figNum);
+    clf(figHandle);
+    axesHandle = axes('Parent',figHandle);
 
     % Everything put together
-    hold on;
-    grid on
-    axis equal
-    title('Results of breaking data into laps');
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    axis(axesHandle,'equal');
+    title(axesHandle,'Results of breaking data into laps');
 
     plot_cellArrayOfPaths = cell(Nlaps+3,1);
     plot_cellArrayOfPaths{1} = input_path;
@@ -423,18 +484,18 @@ if flag_do_plots
 
     % Plot the start zone in green and the end zone in red. If no end
     % zone was given, the start zone is also the end zone.
-    startZoneHandles = fcn_Laps_plotZoneDefinition(start_definition,PlotStyle='g',FigNum=figNum);
+    startZoneHandles = fcn_Laps_plotZoneDefinition(start_definition,LineSpec='g',FigNum=figNum);
     if isempty(end_definition)
-        endZoneHandles = fcn_Laps_plotZoneDefinition(start_definition,PlotStyle='r',FigNum=figNum);
+        endZoneHandles = fcn_Laps_plotZoneDefinition(start_definition,LineSpec='r',FigNum=figNum);
     else
-        endZoneHandles = fcn_Laps_plotZoneDefinition(end_definition,PlotStyle='r',FigNum=figNum);
+        endZoneHandles = fcn_Laps_plotZoneDefinition(end_definition,LineSpec='r',FigNum=figNum);
     end
     fcn_INTERNAL_labelZoneForLegend(startZoneHandles,'Start zone');
     fcn_INTERNAL_labelZoneForLegend(endZoneHandles,'End zone');
 
     % Build the legend once, after everything is plotted, from the
     % DisplayName of each visible line
-    h_legend = legend('Interpreter','none');
+    h_legend = legend(axesHandle,'Interpreter','none');
     set(h_legend,'AutoUpdate','off');
 
 end

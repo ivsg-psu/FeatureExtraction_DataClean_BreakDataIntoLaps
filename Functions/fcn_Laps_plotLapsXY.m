@@ -1,4 +1,4 @@
-function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
+function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, figNumByPosition, options)
 % fcn_Laps_plotLapsXY
 % Plots the XY positions of a set of laps, each given as a path. This is a
 % modified version of fcn_Path_plotTraversalsXY from the "Path" library of
@@ -11,6 +11,10 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -36,7 +40,7 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      (none outside base MATLAB)
 %
 % EXAMPLES:
 %
@@ -45,6 +49,8 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %
 % This function was written on 2022_04_02 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -86,6 +92,19 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_plotLapsXY
+%   % * Axis labels no longer say meters, since the path can be in any unit
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
+%   % * Section titles and the end of the file are as in the template; no
+%   %   % change to the code
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
 
 % TO-DO:
 %
@@ -102,7 +121,18 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
 arguments
     cellArrayOfPaths
+    figNumByPosition = [] % Older form: the optional inputs by position
     options.FigNum = [] % Figure to plot into; [] for current figure, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:plotLapsXY:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
@@ -155,11 +185,16 @@ if 0==flag_max_speed
 
         % Check the cellArrayOfPaths input
         if ~iscell(cellArrayOfPaths)
-            error('cellArrayOfPaths input must be a cell type');
+            error('Laps:plotLapsXY:badPaths', 'cellArrayOfPaths input must be a cell type');
         end
         for ith_cell = 1:numel(cellArrayOfPaths)
-            if ~isempty(cellArrayOfPaths{ith_cell})
-                fcn_DebugTools_checkInputsToFunctions(cellArrayOfPaths{ith_cell}, 'path2or3D');
+            thisPath = cellArrayOfPaths{ith_cell};
+            if ~isempty(thisPath)
+                if ~isnumeric(thisPath) || ~ismatrix(thisPath) || ~any(size(thisPath,2)==[2 3]) || ...
+                        size(thisPath,1)<2 || any(isnan(thisPath(:)))
+                    error('Laps:plotLapsXY:badPaths', ...
+                        'Path %d must be an N x 2 or N x 3 matrix of points, with N of at least 2 and no NaN.', ith_cell);
+                end
             end
         end
     end
@@ -182,6 +217,14 @@ else
 end
 flag_this_is_a_new_figure = isempty(get(temp_h,'Children'));
 
+% Every plotting call below is given the axes handle, so nothing can land
+% in another figure, even if MATLAB makes another figure current part way
+% through (it can, in hidden runs)
+axesHandle = get(temp_h,'CurrentAxes');
+if isempty(axesHandle)
+    axesHandle = axes('Parent',temp_h);
+end
+
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
@@ -197,14 +240,14 @@ flag_this_is_a_new_figure = isempty(get(temp_h,'Children'));
 NumPaths = numel(cellArrayOfPaths);
 cellArrayOfPlotHandles = cell(NumPaths,1);
 
-axis equal;
+axis(axesHandle,'equal');
 
 % Check to see if hold is already on. If it is not, set a flag to turn it
 % off after this function is over so it doesn't affect future plotting
 flag_shut_hold_off = 0;
-if ~ishold
+if ~ishold(axesHandle)
     flag_shut_hold_off = 1;
-    hold on
+    hold(axesHandle,'on');
 end
 
 % Plot each path. Empty paths get a NaN line, hidden from legends, so that
@@ -212,10 +255,10 @@ end
 for ith_path = 1:NumPaths
     thisPath = cellArrayOfPaths{ith_path};
     if ~isempty(thisPath)
-        cellArrayOfPlotHandles{ith_path} = plot(thisPath(:,1),thisPath(:,2),'-o',...
+        cellArrayOfPlotHandles{ith_path} = plot(axesHandle,thisPath(:,1),thisPath(:,2),'-o',...
             'DisplayName',sprintf('Path %d',ith_path));
     else
-        cellArrayOfPlotHandles{ith_path} = plot(NaN,NaN,'-o',...
+        cellArrayOfPlotHandles{ith_path} = plot(axesHandle,NaN,NaN,'-o',...
             'DisplayName',sprintf('Path %d',ith_path),'HandleVisibility','off');
     end
 end
@@ -225,32 +268,32 @@ end
 for ith_path = 1:NumPaths
     thisPath = cellArrayOfPaths{ith_path};
     if ~isempty(thisPath)
-        plot(thisPath(1,1),thisPath(1,2),'go','HandleVisibility','off');
-        plot(thisPath(end,1),thisPath(end,2),'ro','HandleVisibility','off');
+        plot(axesHandle,thisPath(1,1),thisPath(1,2),'go','HandleVisibility','off');
+        plot(axesHandle,thisPath(end,1),thisPath(end,2),'ro','HandleVisibility','off');
     end
 end
 
 % Shut the hold off?
 if flag_shut_hold_off
-    hold off;
+    hold(axesHandle,'off');
 end
 
 % Add labels?
 if flag_this_is_a_new_figure
-    title('X vs Y')
-    xlabel('X [m]')
-    ylabel('Y [m]')
+    title(axesHandle,'X vs Y')
+    xlabel(axesHandle,'X [unit of the path]')
+    ylabel(axesHandle,'Y [unit of the path]')
 
     % Make axis slightly larger
-    temp = axis;
+    temp = axis(axesHandle);
     axis_range_x = temp(2)-temp(1);
     axis_range_y = temp(4)-temp(3);
     percent_larger = 0.3;
-    axis([temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
+    axis(axesHandle,[temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
 end
 
 
-%% Any debugging?
+%% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _
 %  |  __ \     | |
@@ -265,4 +308,19 @@ end
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
-end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% (none)

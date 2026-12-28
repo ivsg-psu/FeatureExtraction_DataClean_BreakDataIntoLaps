@@ -1,4 +1,4 @@
-function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneType(zoneDefinition, stringLabel, options)
+function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneType(zoneDefinition, stringLabel, figNumByPosition, options)
 % fcn_Laps_checkZoneType
 % Checks the type of zone, returns flag of 1 if a point zone, 0 if a
 % segment zone, and in case of a 3D zone, returns the 2D zone equivalent
@@ -11,6 +11,10 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -36,7 +40,7 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      (none outside base MATLAB)
 %
 % EXAMPLES:
 %
@@ -45,6 +49,8 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 %
 % This function was written on 2022_07_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu 
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -72,6 +78,18 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_checkZoneType
+%   % * Fixed bug where a point zone with a radius of 0, or with 0 points,
+%   %   % was accepted. Both now give an error
+%   % * Corrected the sizes in the error message (1x4, 1x5, 2x2, 2x3)
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Added the template version line (function v1.2)
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
 
 % TO-DO:
 %
@@ -89,7 +107,18 @@ function [flag_is_a_point_zone_type, new_zoneDefinition] = fcn_Laps_checkZoneTyp
 arguments
     zoneDefinition
     stringLabel
+    figNumByPosition = [] % Older form: the optional inputs by position
     options.FigNum = [] % -1 for fast mode; nothing is plotted
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:checkZoneType:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
@@ -165,58 +194,45 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Check if it is a point zone by seeing if it is a 4x1 or 5x1
-try
-    % Check if it is 4 or 5 columns with exactly 1 row?
-    fcn_DebugTools_checkInputsToFunctions(zoneDefinition, '4or5column_of_numbers',[1 1]);
-    
-    % Check the zone_radius input is positive
-    fcn_DebugTools_checkInputsToFunctions(zoneDefinition(1,1), 'positive_1column_of_numbers',[1 1]);
-    
-    % Check that the num_points field is an integer
-    fcn_DebugTools_checkInputsToFunctions(zoneDefinition(1,2), 'positive_1column_of_integers',1);
-    
-    % If got here - it should be a point_zone!
+% The checks are MATLAB's own, written out here: much faster than a general
+% checking function, and no library is needed. They always run, also in
+% fast mode, because the type of the zone is this function's result.
+zoneSize = size(zoneDefinition);
+flag_is_good_matrix = isnumeric(zoneDefinition) && ismatrix(zoneDefinition) && ~any(isnan(zoneDefinition(:)));
+
+% A point zone is 1x4 or 1x5: [radius num_points X Y] or
+% [radius num_points X Y Z], with a radius greater than zero and a whole
+% number of points greater than zero
+flag_is_a_point_zone = flag_is_good_matrix && zoneSize(1)==1 && any(zoneSize(2)==[4 5]) && ...
+    zoneDefinition(1,1)>0 && zoneDefinition(1,2)>0 && zoneDefinition(1,2)==round(zoneDefinition(1,2));
+
+% A segment zone is 2x2 or 2x3: [X_start Y_start; X_end Y_end], or the same
+% with Z values
+flag_is_a_segment_zone = flag_is_good_matrix && zoneSize(1)==2 && any(zoneSize(2)==[2 3]);
+
+if flag_is_a_point_zone
     flag_is_a_point_zone_type = 1;
-    
+
     % Set the zone values to limits of 2D
-    new_zoneDefinition = zoneDefinition; % default case
-    if isequal(size(zoneDefinition),[1 5])
+    new_zoneDefinition = zoneDefinition(1,1:4);
+    if zoneSize(2)==5
         warning('backtrace','on');
         warning('The Laps code zone types do not yet support 3D zone definitions. The %s zone, specified as a 3D point, is being flattened into 2D by ignoring the z-axis value.', stringLabel);
-        new_zoneDefinition = zoneDefinition(1,1:4);
     end
-    
-    
-catch
-    % Check that the zoneDefinition is in the segment format
-    % [X_start Y_start; X_end Y_end],
-    % or 3D version of same:
-    % [X_start Y_start Z_start; X_end Y_end Z_end],
-    
-    try
-        % Check that the input has either 2 or 3 columns with exactly 2
-        % rows?
-        fcn_DebugTools_checkInputsToFunctions(zoneDefinition, '2or3column_of_numbers',[2 2]);
-        
-    catch
-        error('The %s input must be a zone type: either a 4x1 or 5x1 variable in the case of a point zone, or a 2x2 or 3x2 variable in the case of a segment zone. Type ''help fcn_Laps_breakDataIntoLapIndices'' for more details.', stringLabel);
-    end
-    
-    % If got here - it should be a segment_zone!
-    flag_is_a_point_zone_type = 0;
-    
-    % Set the zone values to limits of 2D
-    new_zoneDefinition = zoneDefinition; % default case
-    if isequal(size(zoneDefinition),[2 3])
-        warning('backtrace','on');
-        warning('The Laps code zone types do not yet support 3D zone definitions. The input zone, specified as a 3D point, is being flattened into 2D by ignoring the z-axis value.');
-        new_zoneDefinition = zoneDefinition(1:2,1:2);
-    end
-    
-    
-end
 
+elseif flag_is_a_segment_zone
+    flag_is_a_point_zone_type = 0;
+
+    % Set the zone values to limits of 2D
+    new_zoneDefinition = zoneDefinition(1:2,1:2);
+    if zoneSize(2)==3
+        warning('backtrace','on');
+        warning('The Laps code zone types do not yet support 3D zone definitions. The %s zone, specified as a 3D point, is being flattened into 2D by ignoring the z-axis value.', stringLabel);
+    end
+
+else
+    error('Laps:checkZoneType:badZone', 'The %s input must be a zone type: either a 1x4 or 1x5 variable in the case of a point zone, with a radius and a whole number of points that are both greater than zero, or a 2x2 or 2x3 variable in the case of a segment zone. Type ''help fcn_Laps_breakDataIntoLapIndices'' for more details.', stringLabel);
+end
 
 
 %% Plot the results (for debugging)?
@@ -255,4 +271,4 @@ end % Ends main function
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

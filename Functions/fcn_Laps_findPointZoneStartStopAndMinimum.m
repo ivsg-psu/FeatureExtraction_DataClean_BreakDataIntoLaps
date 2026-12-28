@@ -3,6 +3,8 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     query_path,...
     zone_center,...
     zone_radius,...
+    minPointsByPosition,...
+    figNumByPosition,...
     options)
 
 % fcn_Laps_findPointZoneStartStopAndMinimum
@@ -59,12 +61,17 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
 %
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
+%
 % INPUTS:
 %
 %      query_path: the path, in format [X Y] where the matrix is [N by 2].
 %      The path definition here is consistent with the Paths library of
 %      functions. Note: the function does not yet support 3D paths but can
-%      easily be modified for this.
+%      easily be modified for this. The path can be in any one unit of
+%      length, as long as zone_center and zone_radius use the same unit.
 %
 %      zone_center: the center point of the zone, in the format
 %      zone_center = [X Y], given as a [1 x 2] matrix. 3D centers are not
@@ -97,7 +104,6 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Laps_plotPointZoneDefinition
 %
 % EXAMPLES:
@@ -107,6 +113,8 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %
 % This function was written on 2022_04_08 by S. Brennan
 % Questions or comments? sbrennan@psu.edu 
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -143,6 +151,24 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %   % * Fast mode is now FigNum=-1. Input checks are still gated by fast
 %   %   % mode and MATLABFLAG_LAPS_FLAG_CHECK_INPUTS, as before
 %   % * narginchk removed; the arguments block checks the input count
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_findPointZoneStartStopAndMinimum
+%   % * Fixed bug where a radius of 0, or MinPointsInZone=0, passed the
+%   %   % input checks. Both now give an error
+%   % * Header states the units
+%   % * Inputs are checked with MATLAB's own functions, each error with
+%   %   % its own ID, in place of fcn_DebugTools_checkInputsToFunctions
+%   % * Every plotting call is given its axes handle
+%   % * Added the template version line (function v1.2)
+%   % * The "Main code" section is titled as in the template
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_findPointZoneStartStopAndMinimum
+%   % * The option PlotStyle of the zone plotting functions is now LineSpec
 
 % TO-DO:
 %
@@ -160,8 +186,31 @@ arguments
     query_path
     zone_center
     zone_radius
-    options.MinPointsInZone = 3 % Consecutive points needed inside the zone
-    options.FigNum = []         % Figure to plot into; [] for no plot, -1 for fast mode
+    minPointsByPosition = [] % Older form: the optional inputs by position
+    figNumByPosition = []
+    options.MinPointsInZone = [] % Consecutive points needed inside the zone; [] for 3
+    options.FigNum = []          % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(minPointsByPosition)
+    if ischar(minPointsByPosition) || isstring(minPointsByPosition) % A misspelled option name lands here
+        error('Laps:findPointZoneStartStopAndMinimum:unknownOption', ...
+            '%s is not an option of this function. The options are MinPointsInZone, FigNum.', minPointsByPosition);
+    end
+    if ~isempty(options.MinPointsInZone)
+        error('Laps:findPointZoneStartStopAndMinimum:givenTwice', ...
+            'The number of points in the zone is given twice: by position and as MinPointsInZone. Give it once.');
+    end
+    options.MinPointsInZone = minPointsByPosition;
+end
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:findPointZoneStartStopAndMinimum:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
@@ -213,13 +262,23 @@ if 0==flag_max_speed
         % arguments block above
 
         % Check the query_path input, 2 columns, 1 or more rows
-        fcn_DebugTools_checkInputsToFunctions(query_path, '2column_of_numbers',[1 2]);
+        if ~isnumeric(query_path) || ~ismatrix(query_path) || size(query_path,2)~=2 || ...
+                size(query_path,1)<1 || any(isnan(query_path(:)))
+            error('Laps:findPointZoneStartStopAndMinimum:badPath', ...
+                'query_path must be an N x 2 matrix of points, with N of at least 1 and no NaN.');
+        end
 
         % Check the zone_center input, 2 columns, 1 row
-        fcn_DebugTools_checkInputsToFunctions(zone_center, '2column_of_numbers',[1 1]);
+        if ~isnumeric(zone_center) || ~isequal(size(zone_center),[1 2]) || any(isnan(zone_center))
+            error('Laps:findPointZoneStartStopAndMinimum:badCenter', ...
+                'zone_center must be a 1 x 2 row [X Y], with no NaN.');
+        end
 
-        % Check the zone_radius input, 1 column, 1 row
-        fcn_DebugTools_checkInputsToFunctions(zone_radius, 'positive_1column_of_numbers',[1 1]);
+        % Check the zone_radius input, 1 column, 1 row, greater than zero
+        if ~isnumeric(zone_radius) || ~isscalar(zone_radius) || ~(zone_radius>0)
+            error('Laps:findPointZoneStartStopAndMinimum:badRadius', ...
+                'zone_radius must be one number greater than zero.');
+        end
 
     end
 end
@@ -230,7 +289,10 @@ temp = options.MinPointsInZone;
 if ~isempty(temp)
     minimum_number_of_indices_in_zone = temp;
     if flag_check_inputs
-        fcn_DebugTools_checkInputsToFunctions(minimum_number_of_indices_in_zone, 'positive_1column_of_integers',1);
+        if ~isnumeric(temp) || ~isscalar(temp) || ~(temp>0) || temp~=round(temp)
+            error('Laps:findPointZoneStartStopAndMinimum:badOption', ...
+                'The MinPointsInZone option must be one whole number greater than zero.');
+        end
     end
 end
 
@@ -244,7 +306,7 @@ if (0==flag_max_speed)
     end
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -342,11 +404,15 @@ end % Ends if check to see if zones are empty
 if flag_do_plots
 
     % Prep the figure for plotting
-    temp_h = figure(figNum);
-    flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
-        flag_rescale_axis = 1;
-    end      
+    % Prep the axes. Every plotting call below is given the axes handle,
+    % so nothing can land in another figure, even if MATLAB makes another
+    % figure current part way through (it can, in hidden runs)
+    figHandle = figure(figNum);
+    flag_rescale_axis = isempty(get(figHandle,'Children'));
+    axesHandle = get(figHandle,'CurrentAxes');
+    if isempty(axesHandle)
+        axesHandle = axes('Parent',figHandle);
+    end
     
     % Is this 2D or 3D?
     dimension_of_points = length(query_path(1,:));
@@ -395,27 +461,27 @@ if flag_do_plots
         stretched_max_vertexValues = max_valuesInPlot + percent_larger.*axis_range;
         axesTogether = [stretched_min_vertexValues; stretched_max_vertexValues];
         newAxis = reshape(axesTogether, 1, []);
-        axis(newAxis);
+        axis(axesHandle,newAxis);
 
     end
-    goodAxis = axis;
+    goodAxis = axis(axesHandle);
 
     % Check to see if hold is already on. If it is not, set a flag to turn it
     % off after this function is over so it doesn't affect future plotting
     flag_shut_hold_off = 0;
-    if ~ishold
+    if ~ishold(axesHandle)
         flag_shut_hold_off = 1;
-        hold on
+        hold(axesHandle,'on');
     end
     
-    grid on;
-    axis equal;
+    grid(axesHandle,'on');
+    axis(axesHandle,'equal');
     
     % Plot the query path in blue dots
-    plot(query_path(:,1),query_path(:,2),'b.-','Markersize',10,'LineWidth',3,'MarkerSize',20, 'DisplayName','Path');
+    plot(axesHandle,query_path(:,1),query_path(:,2),'b.-','Markersize',10,'LineWidth',3,'MarkerSize',20, 'DisplayName','Path');
     
     % Plot the zone definition in green
-    h_plot = fcn_Laps_plotPointZoneDefinition([zone_radius minimum_number_of_indices_in_zone zone_center],PlotStyle='g',FigNum=figNum);
+    h_plot = fcn_Laps_plotPointZoneDefinition([zone_radius minimum_number_of_indices_in_zone zone_center],LineSpec='g',FigNum=figNum);
     set(h_plot{1},'DisplayName','Zone center');
     set(h_plot{2},'DisplayName','Zone boundary');
     
@@ -425,11 +491,11 @@ if flag_do_plots
             % Plot the zone
             data_to_plot = query_path(...
                 zone_start_indices(ith_zone,1):zone_end_indices(ith_zone,1),:);
-            h_fig = plot(data_to_plot(:,1),data_to_plot(:,2),'o-','Markersize',15,'Linewidth',3,'DisplayName',sprintf('Points in Zone, lap %.0f',ith_zone));
+            h_fig = plot(axesHandle,data_to_plot(:,1),data_to_plot(:,2),'o-','Markersize',15,'Linewidth',3,'DisplayName',sprintf('Points in Zone, lap %.0f',ith_zone));
             color_value = get(h_fig,'Color');
             
             % Plot the minimum
-            plot(...
+            plot(axesHandle,...
                 query_path(zone_min_indices(ith_zone,1),1),...
                 query_path(zone_min_indices(ith_zone,1),2),...
                 'x','Markersize',10,...            
@@ -438,15 +504,15 @@ if flag_do_plots
         end
     end
 
-    axis(goodAxis);
-    axis equal
+    axis(axesHandle,goodAxis);
+    axis(axesHandle,'equal');
 
     % Shut the hold off?
     if flag_shut_hold_off
-        hold off;
+        hold(axesHandle,'off');
     end
 
-    legend('Location','northeast');
+    legend(axesHandle,'Location','northeast');
 
     
 end
@@ -470,4 +536,4 @@ end % Ends main function
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
