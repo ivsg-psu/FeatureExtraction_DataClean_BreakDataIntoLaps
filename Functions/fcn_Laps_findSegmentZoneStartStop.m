@@ -138,6 +138,10 @@ function [zone_start_indices, zone_end_indices] = ...
 %   % * Optional inputs given by position, as before 2026_11_18, work
 %   %   % again next to Name=Value. The same input given both ways is an
 %   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_findSegmentZoneStartStop
+%   % * The option PlotStyle of the zone plotting functions is now LineSpec
 
 % TO-DO:
 %
@@ -413,7 +417,7 @@ if flag_do_plots
     plot(axesHandle,query_path(:,1),query_path(:,2),'b.-','Markersize',10,'LineWidth',3,'MarkerSize',20, 'DisplayName','Path');
     
     % Plot the zone segment in green
-    h1 = fcn_Laps_plotZoneDefinition(segment_definition,PlotStyle='g-',FigNum=figNum);
+    h1 = fcn_Laps_plotZoneDefinition(segment_definition,LineSpec='g-',FigNum=figNum);
     set(h1{1},'Markersize',10,'DisplayName','Zone boundary');
     set(h1{2},'DisplayName','Zone direction');
     

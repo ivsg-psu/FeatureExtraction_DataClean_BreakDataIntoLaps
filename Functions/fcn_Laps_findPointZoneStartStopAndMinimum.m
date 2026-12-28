@@ -165,6 +165,10 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %   % * Optional inputs given by position, as before 2026_11_18, work
 %   %   % again next to Name=Value. The same input given both ways is an
 %   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_findPointZoneStartStopAndMinimum
+%   % * The option PlotStyle of the zone plotting functions is now LineSpec
 
 % TO-DO:
 %
@@ -477,7 +481,7 @@ if flag_do_plots
     plot(axesHandle,query_path(:,1),query_path(:,2),'b.-','Markersize',10,'LineWidth',3,'MarkerSize',20, 'DisplayName','Path');
     
     % Plot the zone definition in green
-    h_plot = fcn_Laps_plotPointZoneDefinition([zone_radius minimum_number_of_indices_in_zone zone_center],PlotStyle='g',FigNum=figNum);
+    h_plot = fcn_Laps_plotPointZoneDefinition([zone_radius minimum_number_of_indices_in_zone zone_center],LineSpec='g',FigNum=figNum);
     set(h_plot{1},'DisplayName','Zone center');
     set(h_plot{2},'DisplayName','Zone boundary');
     

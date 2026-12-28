@@ -40,6 +40,11 @@
 %   % * The empty BUG section says so
 %   % * Added tests of the older call form, optional inputs by position,
 %   %   % and of the same input given both ways
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_plotPointZoneDefinition
+%   % * The option PlotStyle is now named LineSpec
+%   % * Plot styles are also tested with [] as the figure, in both forms
 
 % TO-DO:
 %
@@ -112,9 +117,9 @@ zoneRadius = 5;
 zoneDefinition = [zoneRadius numPoints zoneCenter];
 % The call, exactly as you would type it:
 %   zoneDefinition: the zone: [radius num_points X Y]
-%   PlotStyle: the line style and color, as for plot
+%   LineSpec: the line style and color, as for plot
 %   FigNum: the figure to plot into (omit it for the current figure)
-cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, PlotStyle='r-', FigNum=figNum);
+cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, LineSpec='r-', FigNum=figNum);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
@@ -177,9 +182,9 @@ zoneRadius = 5;
 zoneDefinition = [zoneRadius numPoints zoneCenter];
 % The call, exactly as you would type it:
 %   zoneDefinition: the zone: [radius num_points X Y]
-%   PlotStyle: the line style and color, as for plot
+%   LineSpec: the line style and color, as for plot
 %   FigNum: the figure to plot into (omit it for the current figure)
-cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, PlotStyle=plotStyle, FigNum=figNum);
+cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, LineSpec=plotStyle, FigNum=figNum);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
@@ -210,9 +215,9 @@ zoneRadius = 5;
 zoneDefinition = [zoneRadius numPoints zoneCenter];
 % The call, exactly as you would type it:
 %   zoneDefinition: the zone: [radius num_points X Y]
-%   PlotStyle: the line style and color, as for plot
+%   LineSpec: the line style and color, as for plot
 %   FigNum: the figure to plot into (omit it for the current figure)
-cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, PlotStyle=plotStyle, FigNum=figNum);
+cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, LineSpec=plotStyle, FigNum=figNum);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
@@ -305,8 +310,8 @@ otherFigure = figure(200021); clf(otherFigure); % Now the current figure
 zoneDefinition = [5 3 1 2];
 looks = {'Color','LineStyle','Marker','LineWidth','XData','YData'}; % What is compared
 
-% MATLAB reads (zone,'p',figNum) as PlotStyle=figNum, since it accepts
-% shortened option names; the function must still see the style 'p'
+% The style 'p' (a star marker) guards the option names: MATLAB accepts
+% shortened names, so no option may have a name that starts with a style
 for plotStyle = {'g', 'r-', 'b--', 'p', []} % [] leaves the style out
     % Style and figure number: the plot goes into that figure
     clf(figHandle);
@@ -314,7 +319,7 @@ for plotStyle = {'g', 'r-', 'b--', 'p', []} % [] leaves the style out
     oldLook = get(oldHandles{1},looks);
     assert(isequal(figHandle,ancestor(oldHandles{1},'figure')));
     clf(figHandle);
-    newHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, PlotStyle=plotStyle{1}, FigNum=figNum);
+    newHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, LineSpec=plotStyle{1}, FigNum=figNum);
     assert(isequal(oldLook,get(newHandles{1},looks)));
 
     % Style only, then style and -1: the plot goes into the current figure
@@ -326,6 +331,16 @@ for plotStyle = {'g', 'r-', 'b--', 'p', []} % [] leaves the style out
     oldHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, plotStyle{1}, -1);
     assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
     assert(isequal(oldLook,get(oldHandles{1},looks)));
+
+    % Style and [] as the figure, in both forms: also the current figure
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    oldHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, plotStyle{1}, []);
+    assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
+    assert(isequal(oldLook,get(oldHandles{1},looks)));
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    newHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, LineSpec=plotStyle{1}, FigNum=[]);
+    assert(isequal(otherFigure,ancestor(newHandles{1},'figure')));
+    assert(isequal(oldLook,get(newHandles{1},looks)));
 end
 close(otherFigure);
 
@@ -336,7 +351,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 zoneDefinition = [5 3 1 2];
 callsGivenTwice = {
-    @() fcn_Laps_plotPointZoneDefinition(zoneDefinition, 'g', PlotStyle='r');
+    @() fcn_Laps_plotPointZoneDefinition(zoneDefinition, 'g', LineSpec='r');
     @() fcn_Laps_plotPointZoneDefinition(zoneDefinition, 'g', figNum, FigNum=figNum);
     @() fcn_Laps_plotPointZoneDefinition(zoneDefinition, 'p', figNum, FigNum=figNum);
     };

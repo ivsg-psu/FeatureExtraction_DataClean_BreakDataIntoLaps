@@ -1,4 +1,4 @@
-function cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, plotStyleByPosition, figNumByPosition, options)
+function cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, lineSpecByPosition, figNumByPosition, options)
 % fcn_Laps_plotSegmentZoneDefinition
 % Plots the segment zone definition given by the input variable, zoneDefinition.
 %
@@ -10,7 +10,7 @@ function cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinit
 %
 % FORMAT: 
 %
-%       cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, (PlotStyle=plotStyle), (FigNum=figNum))
+%       cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinition, (LineSpec=plotStyle), (FigNum=figNum))
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
@@ -28,7 +28,7 @@ function cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinit
 %
 %      (OPTIONAL INPUTS, given as Name=Value pairs)
 %   
-%      PlotStyle: the standard plot specification style allowing line and
+%      LineSpec: the standard plot specification style allowing line and
 %      color, for example 'r-'. Type "help plot" for a listing of options.
 %
 %      FigNum: a figure number to plot into. If empty or omitted, plots
@@ -108,6 +108,12 @@ function cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinit
 %   % * Optional inputs given by position, as before 2026_11_18, work
 %   %   % again next to Name=Value. The same input given both ways is an
 %   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_plotSegmentZoneDefinition
+%   % * The option PlotStyle is now named LineSpec. MATLAB accepts shortened
+%   %   % option names, so it took the older call (zone,'p',[]) for
+%   %   % PlotStyle=[], and lost the style 'p'
 
 % TO-DO:
 %
@@ -124,30 +130,20 @@ function cellArrayOfPlotHandles = fcn_Laps_plotSegmentZoneDefinition(zoneDefinit
 % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
 arguments
     zoneDefinition
-    plotStyleByPosition = [] % Older form: the optional inputs by position
+    lineSpecByPosition = [] % Older form: the optional inputs by position
     figNumByPosition = []
-    options.PlotStyle = [] % Line spec such as 'r-'; [] for default colors
+    options.LineSpec = [] % Line spec such as 'r-'; [] for default colors
     options.FigNum = []    % Figure to plot into; [] for current figure, -1 for fast mode
 end
 
 % The older form gives the optional inputs by position. Put them into
 % options, which is all the code below reads.
-% MATLAB accepts shortened option names, so it takes the old call
-% (zone,'p',5), a star marker in figure 5, for PlotStyle=5. A plot style
-% is never a number, so a number there is that old call. The old call
-% (zone,'p',[]) cannot be told from PlotStyle=[], and plots in the default
-% colors.
-if isnumeric(options.PlotStyle) && ~isempty(options.PlotStyle)
-    plotStyleByPosition = 'p';
-    figNumByPosition = options.PlotStyle;
-    options.PlotStyle = [];
-end
-if ~isempty(plotStyleByPosition)
-    if ~isempty(options.PlotStyle)
+if ~isempty(lineSpecByPosition)
+    if ~isempty(options.LineSpec)
         error('Laps:plotSegmentZoneDefinition:givenTwice', ...
-            'The plot style is given twice: by position and as PlotStyle. Give it once.');
+            'The plot style is given twice: by position and as LineSpec. Give it once.');
     end
-    options.PlotStyle = plotStyleByPosition;
+    options.LineSpec = lineSpecByPosition;
 end
 if ~isempty(figNumByPosition)
     if ~isempty(options.FigNum)
@@ -216,7 +212,7 @@ end
 
 % Check for plot style input
 flag_plotStyle_is_specified = 0; % Set default flag value
-temp = options.PlotStyle;
+temp = options.LineSpec;
 if ~isempty(temp)
     plotStyle = temp;
     flag_plotStyle_is_specified = 1;

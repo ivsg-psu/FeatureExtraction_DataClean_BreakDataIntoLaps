@@ -8,18 +8,17 @@
 
 * A point zone with a radius of 0, or with 0 points, now gives an error. Before, it was accepted.
 * MATLAB R2021a or later is required.
-* One rare plotting call changes its look: the plot style `'p'` (star marker) followed by `[]` as the figure, as in `fcn_Laps_plotZoneDefinition(zone, 'p', [])`, now plots in the default colors. Leave out the `[]`.
 * Error IDs and texts for wrong inputs are new. The functions no longer use DebugTools' input checks. The same wrong inputs are still errors, now each with its own ID, `Laps:<function>:<what>` (for example `Laps:checkZoneType:badZone`). Code that catches these errors by their old ID (`MyFunction:fileNotFound`) or by their text must be changed.
 
 **What is new**
 
-* Optional inputs can be given as Name=Value pairs, in any order (EndZone, ExcursionZone, MinPointsInZone, PlotStyle, FigNum). The older form, by position, still works, so old calls need no change. Giving the same input both ways is an error. New code is best written like this:
+* Optional inputs can be given as Name=Value pairs, in any order (EndZone, ExcursionZone, MinPointsInZone, LineSpec, FigNum). The older form, by position, still works, so old calls need no change. Giving the same input both ways is an error. New code is best written like this:
 
   | Older form | Name=Value form |
   |---|---|
   | `fcn_Laps_breakDataIntoLaps(path, startZone, endZone, [], 1)` | `fcn_Laps_breakDataIntoLaps(path, startZone, EndZone=endZone, FigNum=1)` |
   | `fcn_Laps_findPointZoneStartStopAndMinimum(path, center, radius, 4, 1)` | `fcn_Laps_findPointZoneStartStopAndMinimum(path, center, radius, MinPointsInZone=4, FigNum=1)` |
-  | `fcn_Laps_plotZoneDefinition(zone, 'g', 1)` | `fcn_Laps_plotZoneDefinition(zone, PlotStyle='g', FigNum=1)` |
+  | `fcn_Laps_plotZoneDefinition(zone, 'g', 1)` | `fcn_Laps_plotZoneDefinition(zone, LineSpec='g', FigNum=1)` |
   | `fcn_Laps_fillSampleLaps(-1)` | `fcn_Laps_fillSampleLaps(FigNum=-1)` |
 
 * Demos as panels: script_demo_Laps opens a menu of six demos, each played step by step in one figure, with buttons to step back and forward. Each has an explanation file, `Documents/Documentation_Laps_DemoExplanation_<topic>.md`. They replace the examples that ran one after the other in script_demo_Laps.

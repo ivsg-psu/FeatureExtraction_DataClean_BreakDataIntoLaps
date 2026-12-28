@@ -211,6 +211,10 @@ function varargout = fcn_Laps_breakDataIntoLaps(...
 %   % * Optional inputs given by position, as before 2026_11_18, work
 %   %   % again next to Name=Value. The same input given both ways is an
 %   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_breakDataIntoLaps
+%   % * The option PlotStyle of the zone plotting functions is now LineSpec
 
 % TO-DO:
 %
@@ -480,11 +484,11 @@ if flag_do_plots
 
     % Plot the start zone in green and the end zone in red. If no end
     % zone was given, the start zone is also the end zone.
-    startZoneHandles = fcn_Laps_plotZoneDefinition(start_definition,PlotStyle='g',FigNum=figNum);
+    startZoneHandles = fcn_Laps_plotZoneDefinition(start_definition,LineSpec='g',FigNum=figNum);
     if isempty(end_definition)
-        endZoneHandles = fcn_Laps_plotZoneDefinition(start_definition,PlotStyle='r',FigNum=figNum);
+        endZoneHandles = fcn_Laps_plotZoneDefinition(start_definition,LineSpec='r',FigNum=figNum);
     else
-        endZoneHandles = fcn_Laps_plotZoneDefinition(end_definition,PlotStyle='r',FigNum=figNum);
+        endZoneHandles = fcn_Laps_plotZoneDefinition(end_definition,LineSpec='r',FigNum=figNum);
     end
     fcn_INTERNAL_labelZoneForLegend(startZoneHandles,'Start zone');
     fcn_INTERNAL_labelZoneForLegend(endZoneHandles,'End zone');

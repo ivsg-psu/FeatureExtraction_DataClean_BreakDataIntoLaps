@@ -18,7 +18,7 @@
 ## Purpose
 A MATLAB library that cuts a recorded path (N x 2 or N x 3 points) into "laps": every portion that meets a start zone, then an optional excursion zone, then an end zone. It returns the laps as paths or as row indices, plus the parts before the first and after the last lap. (from README.md, checked against `Functions/fcn_Laps_breakDataIntoLaps.m`)
 It is for IVSG field data, where a vehicle drives the same area many times in one recording, such as laps of the Larson Test Track. (from README.md, "About The Project")
-State: release `BreakDataIntoLaps_2026_12_27` is a breaking change: optional inputs are Name=Value pairs. The repo follows IVSG template v1.10. (from Documents/Documentation_Laps_ReleaseNotes.md and the header of script_demo_Laps.m)
+State: release `BreakDataIntoLaps_2026_12_27` adds Name=Value optional inputs; the older form, by position, still works. The repo follows IVSG template v1.10. (from Documents/Documentation_Laps_ReleaseNotes.md and the header of script_demo_Laps.m)
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -54,7 +54,7 @@ For Claude's runs, skill `matlab-from-claude` first; see Gotchas for what the de
 - Coordinates: columns [X Y] or [X Y Z]; laps are found from X and Y only, and Z is kept in the outputs. (from fcn_Laps_breakDataIntoLaps.m:58-63)
 - Point zone: `[radius num_points X Y]`; radius and num_points are greater than zero, and points must be strictly inside the radius. (from fcn_Laps_breakDataIntoLaps.m:28-32, fcn_Laps_checkZoneType.m)
 - Segment zone: `[X_start Y_start; X_end Y_end]`; a crossing counts only in one direction: seen along the path's travel, the segment starts on the right and ends on the left. (from the header of fcn_Laps_findSegmentZoneStartStop.m)
-- Optional inputs are Name=Value (`EndZone`, `ExcursionZone`, `MinPointsInZone`, `PlotStyle`, `FigNum`), always written in full. `FigNum=-1` is fast mode. (from README.md, "Calling Convention", checked in the arguments blocks)
+- Optional inputs are Name=Value (`EndZone`, `ExcursionZone`, `MinPointsInZone`, `LineSpec`, `FigNum`), always written in full. The older form, by position, is kept for existing callers. `FigNum=-1` is fast mode. (from README.md, "Calling Convention", checked in the arguments blocks)
 - Inputs are checked with MATLAB's own functions, each error with its own ID, `Laps:<function>:<what>`. (from Functions/)
 - MATLAB: tested release R2025b; needs R2021a or later. (from `ExpectedRelease` in script_demo_Laps.m, and README.md, "Installation")
 
@@ -63,7 +63,7 @@ For Claude's runs, skill `matlab-from-claude` first; see Gotchas for what the de
 - Errata_Tutorials_DebugTools: the installer and the release check only; the functions here do not call it. (from Installer/ and a search of Functions/)
 - PathPlanning_PathTools_PathClassLibrary: `fcn_Path_findProjectionHitOntoPath` finds segment crossings; `fcn_Path_fillRandomPathsAboutPath` makes the sample laps. (from fcn_Laps_findSegmentZoneStartStop.m, fcn_Laps_fillSampleLaps.m)
 - Errata_MATLAB_Templates: the source of the bootstrap block, the demo functions and the rules for demos. (from script_demo_Laps.m)
-- Repos that use this one: not known here; RepoCensus was asked (W007).
+- Repos that use this one: nine, by RepoCensus' report of 2026-12-24.
 
 ## Glossary
 - Lap: the points from a start zone to the next end zone, both ends included. (from README.md, "Definition of Endpoints")

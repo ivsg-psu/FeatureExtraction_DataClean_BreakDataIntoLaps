@@ -38,6 +38,11 @@
 %   % * The empty BUG section says so
 %   % * Added tests of the older call form, optional inputs by position,
 %   %   % and of the same input given both ways
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Laps_plotZoneDefinition
+%   % * The option PlotStyle is now named LineSpec
+%   % * Plot styles are also tested with [] as the figure, in both forms
 
 % TO-DO:
 %
@@ -139,9 +144,9 @@ segment_zone_definition = [1 2; 3 4]; % Starts at 1,2 and ends at 3,4
 
 % The call, exactly as you would type it:
 %   segment_zone_definition: the zone, of either kind
-%   PlotStyle: the line style and color, as for plot
+%   LineSpec: the line style and color, as for plot
 %   FigNum: the figure to plot into (omit it for the current figure)
-cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, PlotStyle='r', FigNum=figNum);
+cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, LineSpec='r', FigNum=figNum);
 axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
@@ -172,9 +177,9 @@ point_zone_definition = [zone_radius num_points zone_center];
 
 % The call, exactly as you would type it:
 %   point_zone_definition: the zone, of either kind
-%   PlotStyle: the line style and color, as for plot
+%   LineSpec: the line style and color, as for plot
 %   FigNum: the figure to plot into (omit it for the current figure)
-cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition, PlotStyle='r', FigNum=figNum);
+cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition, LineSpec='r', FigNum=figNum);
 axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
@@ -211,9 +216,9 @@ point_zone_definition = [zone_radius num_points zone_center];
 plotStyle = 'g-';
 % The call, exactly as you would type it:
 %   point_zone_definition: the zone, of either kind
-%   PlotStyle: the line style and color, as for plot
+%   LineSpec: the line style and color, as for plot
 %   FigNum: the figure to plot into (omit it for the current figure)
-cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition, PlotStyle=plotStyle, FigNum=figNum);
+cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition, LineSpec=plotStyle, FigNum=figNum);
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % For automatic testing only: check the results
@@ -226,7 +231,7 @@ fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 % Check variable values
 % Are the laps starting at expected points?
 
-cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, PlotStyle=plotStyle, FigNum=figNum);
+cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, LineSpec=plotStyle, FigNum=figNum);
 axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
@@ -315,7 +320,7 @@ cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(point_zone_definition);
 fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 
 % figNum of -1 skips input checks and also plots into the current figure
-cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, PlotStyle='r', FigNum=-1);
+cellArrayOfPlotHandles = fcn_Laps_plotZoneDefinition(segment_zone_definition, LineSpec='r', FigNum=-1);
 fcn_INTERNAL_checkPlotHandles(cellArrayOfPlotHandles, 2, figNum);
 axis(findobj(figHandle,'Type','axes'),[-5 5 -5 5]);
 
@@ -371,8 +376,8 @@ otherFigure = figure(200021); clf(otherFigure); % Now the current figure
 zoneDefinition = [5 3 1 2];
 looks = {'Color','LineStyle','Marker','LineWidth','XData','YData'}; % What is compared
 
-% MATLAB reads (zone,'p',figNum) as PlotStyle=figNum, since it accepts
-% shortened option names; the function must still see the style 'p'
+% The style 'p' (a star marker) guards the option names: MATLAB accepts
+% shortened names, so no option may have a name that starts with a style
 for plotStyle = {'g', 'r-', 'b--', 'p', []} % [] leaves the style out
     % Style and figure number: the plot goes into that figure
     clf(figHandle);
@@ -380,7 +385,7 @@ for plotStyle = {'g', 'r-', 'b--', 'p', []} % [] leaves the style out
     oldLook = get(oldHandles{1},looks);
     assert(isequal(figHandle,ancestor(oldHandles{1},'figure')));
     clf(figHandle);
-    newHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, PlotStyle=plotStyle{1}, FigNum=figNum);
+    newHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, LineSpec=plotStyle{1}, FigNum=figNum);
     assert(isequal(oldLook,get(newHandles{1},looks)));
 
     % Style only, then style and -1: the plot goes into the current figure
@@ -392,6 +397,16 @@ for plotStyle = {'g', 'r-', 'b--', 'p', []} % [] leaves the style out
     oldHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, plotStyle{1}, -1);
     assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
     assert(isequal(oldLook,get(oldHandles{1},looks)));
+
+    % Style and [] as the figure, in both forms: also the current figure
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    oldHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, plotStyle{1}, []);
+    assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
+    assert(isequal(oldLook,get(oldHandles{1},looks)));
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    newHandles = fcn_Laps_plotZoneDefinition(zoneDefinition, LineSpec=plotStyle{1}, FigNum=[]);
+    assert(isequal(otherFigure,ancestor(newHandles{1},'figure')));
+    assert(isequal(oldLook,get(newHandles{1},looks)));
 end
 close(otherFigure);
 
@@ -402,7 +417,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 zoneDefinition = [5 3 1 2];
 callsGivenTwice = {
-    @() fcn_Laps_plotZoneDefinition(zoneDefinition, 'g', PlotStyle='r');
+    @() fcn_Laps_plotZoneDefinition(zoneDefinition, 'g', LineSpec='r');
     @() fcn_Laps_plotZoneDefinition(zoneDefinition, 'g', figNum, FigNum=figNum);
     @() fcn_Laps_plotZoneDefinition(zoneDefinition, 'p', figNum, FigNum=figNum);
     };

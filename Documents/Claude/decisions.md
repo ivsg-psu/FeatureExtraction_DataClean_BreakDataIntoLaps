@@ -75,3 +75,12 @@ Affects: fcn_Laps_checkZoneType, fcn_Laps_findSegmentZoneStartStop, the release 
 "Accept both forms": the functions accept their optional inputs by position, as before 2026_11_18, and as Name=Value.  ← Kit Q406 A
 Why: other repos' old calls keep working after the release.
 Affects: the ten functions, their tests, README.md, the release notes, W007, W013.
+
+## D015 · 2026-12-28 about 07:40 ET · Sean Brennan (clicked in the Kit's chat, passed on by the Kit's session)
+"Rename the option now": the option `PlotStyle` of the zone plotting functions becomes `LineSpec`, before the release.  ← Kit Q408 A
+Why: MATLAB accepts shortened option names, so it read the plot style `'p'` as `PlotStyle`. No plot style starts like `LineSpec`. `PlotStyle` was never in a release.
+Affects: W015, seven functions, three test scripts, README.md, the release notes.
+
+## D016 · 2026-12-28 07:41 ET · Sean Brennan (clicked in this repo's chat)
+Three lines of `CLAUDE.md` are corrected: the State line, the line on optional inputs, and the line on the repos that use this one.  ← Q010 A
+Affects: CLAUDE.md.

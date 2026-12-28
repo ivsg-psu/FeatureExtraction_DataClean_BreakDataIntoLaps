@@ -204,6 +204,10 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %   % * Optional inputs given by position, as before 2026_11_18, work
 %   %   % again next to Name=Value. The same input given both ways is an
 %   %   % error
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Laps_breakDataIntoLapIndices
+%   % * The option PlotStyle of the zone plotting functions is now LineSpec
 
 % TO-DO:
 %
@@ -901,10 +905,10 @@ if flag_do_plots
     %     set(h_legend,'AutoUpdate','off');
     
     % Plot start zone
-    h_start_zone = fcn_Laps_plotZoneDefinition(start_zone_definition,PlotStyle='g-',FigNum=figNum);
+    h_start_zone = fcn_Laps_plotZoneDefinition(start_zone_definition,LineSpec='g-',FigNum=figNum);
 
     % Plot end zone
-    h_end_zone = fcn_Laps_plotZoneDefinition(end_zone_definition,PlotStyle='r-',FigNum=figNum);
+    h_end_zone = fcn_Laps_plotZoneDefinition(end_zone_definition,LineSpec='r-',FigNum=figNum);
 
     
 end

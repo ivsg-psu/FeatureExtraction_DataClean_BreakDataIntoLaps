@@ -328,7 +328,7 @@ The option names used in this library are:
 * EndZone: zone that ends a lap (default: the start zone)
 * ExcursionZone: zone that must be reached partway through a lap (default: none)
 * MinPointsInZone: consecutive points needed inside a point zone (default: 3)
-* PlotStyle: line specification such as 'r-' for the zone plotting functions (default: automatic colors)
+* LineSpec: line specification such as 'r-' for the zone plotting functions (default: automatic colors)
 * FigNum: figure number for plotting. For the analysis functions, the default of [] means no plot. For the plotting functions, it means plot into the current figure.
 
 Passing FigNum=-1 runs a function in fast mode: input checks, debugging, and plotting are skipped. Input checks can also be turned off for every function by setting two environment variables. Note that script_demo_Laps sets MATLABFLAG_LAPS_FLAG_CHECK_INPUTS to "1" when it starts, so set these after running it:
