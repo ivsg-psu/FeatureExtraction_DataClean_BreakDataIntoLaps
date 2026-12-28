@@ -61,3 +61,12 @@ Affects: W001, W009.
 T001 passed: "Laps looks good, and demos are especially well done. From Sean's checking, Laps is ready for release. Please ensure there's no remaining to-do items, W items, open cards, known bugs, etc. Once that's confirmed, please have it merge all changes such that it is ready for release and session shut down immediately after the release. Then please share merge and release copy/paste notes."
 The merge into `main` and the release stay Sean's own clicks.
 Affects: T001, W001.
+
+## D012 · 2026-12-27 about 20:05 ET · Sean Brennan (clicked in the Kit's chat, passed on by the Kit's session)
+"Remove, accept names": `Images/Laps_MainImage.jpg` and the 2025 release checklist in `Documents/` are removed, and local variable names with underscores are accepted.  ← Kit Q404 A
+Supersedes the part of D010 that keeps the image.
+Affects: W009, README.md.
+
+## D013 · 2026-12-27 about 20:05 ET · Sean Brennan (clicked in the Kit's chat, passed on by the Kit's session)
+"Yes, a limit of the library": a zone given in 3D is used as a 2D zone, with a warning; it is not a known issue. The release notes and the warning name it.  ← Kit Q405 A
+Affects: fcn_Laps_checkZoneType, fcn_Laps_findSegmentZoneStartStop, the release notes.

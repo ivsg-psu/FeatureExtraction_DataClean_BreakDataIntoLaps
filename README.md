@@ -135,7 +135,7 @@ The following are the top level directories within the repository:
 <ul>
  <li>/DemoScripts folder: Demo scripts, named script_demo_Laps_&lt;topic&gt;, that show the functions at work, each as panels a reader can step through; the menu of script_demo_Laps runs them. Each has an explanation file, Documents/Documentation_Laps_DemoExplanation_&lt;topic&gt;.md.</li>
  <li>/Data folder: Placeholder for data files used by the library (currently holds only a template README).</li>
- <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository, the explanation of each demo, the release notes, and an older release checklist.</li>
+ <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository, the explanation of each demo, and the release notes.</li>
  <li>/Functions folder: All functions of the Laps library, each with an associated test script.</li>
  <li>/Images folder: Images used in this README and in /Documents, each named after its use. Rules: Images/README_IMAGES.md.</li>
  <li>/Installer folder: The installer function that script_demo_Laps uses to download and install the dependencies.</li>

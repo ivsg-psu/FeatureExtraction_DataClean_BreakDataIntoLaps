@@ -1,5 +1,5 @@
 # Work queue: BreakDataIntoLaps   (updated 2026-12-27)
-Next IDs: Q010 · S001 · W013 · D012 · T002 · B002 · L001 · R001
+Next IDs: Q010 · S001 · W013 · D014 · T002 · B002 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -55,10 +55,9 @@ Next IDs: Q010 · S001 · W013 · D012 · T002 · B002 · L001 · R001
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
 - B001 (closed): **Repro:** `fcn_Laps_breakDataIntoLaps(path, [1 0 3 4])`, or a radius of 0. **Expected:** an error, as the old "Fail conditions" comments say. **Actual:** accepted; a radius of 0 silently gives no laps. **Cause:** the DebugTools type `positive_...` accepts zero, by design (`strictlypositive_...` refuses it), so this library used the wrong type. **Fix:** a check for greater than zero in `fcn_Laps_checkZoneType` and `fcn_Laps_findPointZoneStartStopAndMinimum`. **Guard:** tests 20002, 20010, 20012 and 20001 in the four test scripts; three of them failed before the fix and pass after it.
-- W009 (someday): `Images/Laps_MainImage.jpg` is used by no document, and `Documents/Checklist_to_Release_Repo_v2025_10_26_...xlsx` is the checklist of an older release process. Removing either is Sean's choice.
-- W009 (someday), names: local variables with underscores (`start_zone_definition`, `lap_cellArrayOfPaths`) stay as they are; the naming rule C1 is a SHOULD, and new code follows it.
 
 ## Finished (newest first)
+- 2026-12-27 W009 The unused image and the 2025 release checklist are removed; local variable names with underscores (`start_zone_definition`) are accepted as they are, and new code follows naming rule C1 (D012).
 - 2026-12-27 W012 DebugTools was asked, by a request, to correct one description of an input type: it says "strictly positive", but the type accepts zero, on purpose. Nothing here waits for it.
 - 2026-12-27 W001 The Name=Value change, with the repo on template v1.10, is prepared, tested and handed over for release; closed by the release `BreakDataIntoLaps_2026_12_27` (after Sean's merge and release).
 - 2026-12-27 T001 Passed: Sean looked at the six demos (D011).
