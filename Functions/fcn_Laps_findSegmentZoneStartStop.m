@@ -2,6 +2,7 @@ function [zone_start_indices, zone_end_indices] = ...
     fcn_Laps_findSegmentZoneStartStop(...
     query_path,...
     segment_definition,...
+    figNumByPosition,...
     options)
 
 % fcn_Laps_findSegmentZoneStartStop
@@ -43,6 +44,10 @@ function [zone_start_indices, zone_end_indices] = ...
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -130,6 +135,9 @@ function [zone_start_indices, zone_end_indices] = ...
 %   % * Every plotting call is given its axes handle
 %   % * Added the template version line (function v1.2)
 %   % * Internal functions renamed to the fcn_INTERNAL_ prefix
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
 
 % TO-DO:
 %
@@ -145,7 +153,18 @@ function [zone_start_indices, zone_end_indices] = ...
 arguments
     query_path
     segment_definition
+    figNumByPosition = [] % Older form: the optional inputs by position
     options.FigNum = [] % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:findSegmentZoneStartStop:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks

@@ -37,6 +37,8 @@
 %   % * Removed commented-out code from the fast-mode section
 %   % * The TEST section starts as in the template
 %   % * The empty BUG section says so
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -255,6 +257,40 @@ for ith_case = 1:length(wrongInputs)
     end
     assert(strcmp(errorID,'Laps:plotLapsXY:badPaths'));
 end
+
+%% TEST case: the figure number by position, the older form, plots into that figure
+figNum = 20005;
+titleString = sprintf('TEST case: the figure number by position, the older form, plots into that figure');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+otherFigure = figure(200051); clf(otherFigure); % Now the current figure
+
+twoPaths = {[0 0; 1 1; 2 0]; [0 1; 3 1]};
+
+% A figure number: the plot goes into it, not into the current figure
+plotHandles = fcn_Laps_plotLapsXY(twoPaths, figNum);
+assert(isequal(2,length(plotHandles)));
+assert(isequal(figHandle,ancestor(plotHandles{1},'figure')));
+assert(isequal(twoPaths{1}(:,1)',get(plotHandles{1},'XData')));
+
+% -1: the plot goes into the current figure
+set(groot,'CurrentFigure',otherFigure);
+plotHandles = fcn_Laps_plotLapsXY(twoPaths, -1);
+assert(isequal(otherFigure,ancestor(plotHandles{1},'figure')));
+close(otherFigure);
+
+%% TEST case: the figure number given both ways is an error
+figNum = 20006;
+titleString = sprintf('TEST case: the figure number given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+errorID = '';
+try
+    fcn_Laps_plotLapsXY({[0 0; 1 1]}, figNum, FigNum=figNum);
+catch ME
+    errorID = ME.identifier;
+end
+assert(strcmp(errorID,'Laps:plotLapsXY:givenTwice'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

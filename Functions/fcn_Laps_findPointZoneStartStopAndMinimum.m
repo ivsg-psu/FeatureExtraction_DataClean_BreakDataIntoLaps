@@ -3,6 +3,8 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
     query_path,...
     zone_center,...
     zone_radius,...
+    minPointsByPosition,...
+    figNumByPosition,...
     options)
 
 % fcn_Laps_findPointZoneStartStopAndMinimum
@@ -58,6 +60,10 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -156,6 +162,9 @@ function [zone_start_indices, zone_end_indices, zone_min_indices] = ...
 %   % * Every plotting call is given its axes handle
 %   % * Added the template version line (function v1.2)
 %   % * The "Main code" section is titled as in the template
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
 
 % TO-DO:
 %
@@ -173,8 +182,31 @@ arguments
     query_path
     zone_center
     zone_radius
-    options.MinPointsInZone = 3 % Consecutive points needed inside the zone
-    options.FigNum = []         % Figure to plot into; [] for no plot, -1 for fast mode
+    minPointsByPosition = [] % Older form: the optional inputs by position
+    figNumByPosition = []
+    options.MinPointsInZone = [] % Consecutive points needed inside the zone; [] for 3
+    options.FigNum = []          % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(minPointsByPosition)
+    if ischar(minPointsByPosition) || isstring(minPointsByPosition) % A misspelled option name lands here
+        error('Laps:findPointZoneStartStopAndMinimum:unknownOption', ...
+            '%s is not an option of this function. The options are MinPointsInZone, FigNum.', minPointsByPosition);
+    end
+    if ~isempty(options.MinPointsInZone)
+        error('Laps:findPointZoneStartStopAndMinimum:givenTwice', ...
+            'The number of points in the zone is given twice: by position and as MinPointsInZone. Give it once.');
+    end
+    options.MinPointsInZone = minPointsByPosition;
+end
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:findPointZoneStartStopAndMinimum:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks

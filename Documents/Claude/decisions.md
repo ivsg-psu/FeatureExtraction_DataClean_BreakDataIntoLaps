@@ -70,3 +70,8 @@ Affects: W009, README.md.
 ## D013 · 2026-12-27 about 20:05 ET · Sean Brennan (clicked in the Kit's chat, passed on by the Kit's session)
 "Yes, a limit of the library": a zone given in 3D is used as a 2D zone, with a warning; it is not a known issue. The release notes and the warning name it.  ← Kit Q405 A
 Affects: fcn_Laps_checkZoneType, fcn_Laps_findSegmentZoneStartStop, the release notes.
+
+## D014 · 2026-12-27 about 21:20 ET · Sean Brennan (clicked in the Kit's chat, passed on by the Kit's session)
+"Accept both forms": the functions accept their optional inputs by position, as before 2026_11_18, and as Name=Value.  ← Kit Q406 A
+Why: other repos' old calls keep working after the release.
+Affects: the ten functions, their tests, README.md, the release notes, W007, W013.

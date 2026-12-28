@@ -33,6 +33,8 @@
 %   % * The empty BUG section says so
 %   % * The FAST section no longer says there is no fast mode
 %   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -495,6 +497,42 @@ setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG",old_do_debug);
 assert(isequal(expectedRows,debugRows));
 assert(contains(printedText,'Intersection #'));
 assert(contains(printedText,'Path segment hit'));
+
+%% TEST case: the figure number by position, the older form, gives the same results
+figNum = 20004;
+titleString = sprintf('TEST case: the figure number by position, the older form, gives the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+straightPath = [(-1:0.1:1)' zeros(21,1)]; % Points 0.1 apart along the X axis
+segmentZone  = [0.05 -1; 0.05 1];         % Crossed between points 11 and 12
+
+[expectedStart, expectedEnd] = fcn_Laps_findSegmentZoneStartStop(straightPath, segmentZone, FigNum=-1);
+assert(isequal([11 12],[expectedStart expectedEnd]));
+
+% Fast mode, which opens no figure
+[actualStart, actualEnd] = fcn_Laps_findSegmentZoneStartStop(straightPath, segmentZone, -1);
+assert(isequal([expectedStart expectedEnd],[actualStart actualEnd]));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+% A figure number, which plots into that figure
+[actualStart, actualEnd] = fcn_Laps_findSegmentZoneStartStop(straightPath, segmentZone, figNum);
+assert(isequal([expectedStart expectedEnd],[actualStart actualEnd]));
+figHandle = findall(groot,'Type','figure','Number',figNum);
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: the figure number given both ways is an error
+figNum = 20005;
+titleString = sprintf('TEST case: the figure number given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+errorID = '';
+try
+    fcn_Laps_findSegmentZoneStartStop([0 0; 1 0], [0.5 -1; 0.5 1], -1, FigNum=-1);
+catch ME
+    errorID = ME.identifier;
+end
+assert(strcmp(errorID,'Laps:findSegmentZoneStartStop:givenTwice'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

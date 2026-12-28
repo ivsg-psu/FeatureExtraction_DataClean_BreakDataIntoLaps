@@ -1,6 +1,9 @@
 function varargout = fcn_Laps_breakDataIntoLapIndices(...
     input_path,...
     start_zone_definition,...
+    endZoneByPosition,...
+    excursionZoneByPosition,...
+    figNumByPosition,...
     options)
 %fcn_Laps_breakDataIntoLapIndices
 %     fcn_Laps_breakDataIntoLapIndices(path,zone_definition) - gives
@@ -73,6 +76,10 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -194,6 +201,9 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 %   % * Every plotting call is given its axes handle
 %   % * Added the template version line (function v1.2)
 %   % * The "Main code" section is titled as in the template
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
 
 % TO-DO:
 %
@@ -210,9 +220,40 @@ function varargout = fcn_Laps_breakDataIntoLapIndices(...
 arguments
     input_path
     start_zone_definition
+    endZoneByPosition = [] % Older form: the optional inputs by position
+    excursionZoneByPosition = []
+    figNumByPosition = []
     options.EndZone = []       % Zone that ends a lap; [] uses the start zone
     options.ExcursionZone = [] % Zone that must be reached mid-lap; [] for none
     options.FigNum = []        % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(endZoneByPosition)
+    if ischar(endZoneByPosition) || isstring(endZoneByPosition) % A misspelled option name lands here
+        error('Laps:breakDataIntoLapIndices:unknownOption', ...
+            '%s is not an option of this function. The options are EndZone, ExcursionZone, FigNum.', endZoneByPosition);
+    end
+    if ~isempty(options.EndZone)
+        error('Laps:breakDataIntoLapIndices:givenTwice', ...
+            'The end zone is given twice: by position and as EndZone. Give it once.');
+    end
+    options.EndZone = endZoneByPosition;
+end
+if ~isempty(excursionZoneByPosition)
+    if ~isempty(options.ExcursionZone)
+        error('Laps:breakDataIntoLapIndices:givenTwice', ...
+            'The excursion zone is given twice: by position and as ExcursionZone. Give it once.');
+    end
+    options.ExcursionZone = excursionZoneByPosition;
+end
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:breakDataIntoLapIndices:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks

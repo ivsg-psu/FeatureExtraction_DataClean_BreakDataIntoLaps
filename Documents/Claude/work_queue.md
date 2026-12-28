@@ -1,5 +1,5 @@
 # Work queue: BreakDataIntoLaps   (updated 2026-12-27)
-Next IDs: Q010 · S001 · W013 · D014 · T002 · B002 · L001 · R001
+Next IDs: Q010 · S001 · W015 · D015 · T002 · B002 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -8,31 +8,15 @@ Next IDs: Q010 · S001 · W013 · D014 · T002 · B002 · L001 · R001
 - **G2 A new user can install and use the current release from the README alone.** Done when: every README statement matches the released code, and the Name=Value change is in a release.
 
 ## Names
-- **Name=Value change**: the breaking change in release `BreakDataIntoLaps_2026_12_27`; optional inputs are written `EndZone=...`, and the old positional form no longer works.
+- **Name=Value change**: optional inputs are written `EndZone=...`; the **older form**, optional inputs by position, still works next to it (D014).
 - **Release check**: `fcn_DebugTools_testRepoForRelease` from DebugTools; it checks the repo's layout and runs every test script.
 - **Panels**: the steps a demo is shown in, in one figure with buttons to go back and forward (template v1.6 and later).
 
 ## Priorities
-*As of: 2026-12-27 20:03*
+*As of: 2026-12-27 21:35*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 Users of the library meet no surprises after the Name=Value release
-*The release stops old calls that give optional inputs by position. Who makes such calls is not known here.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** tell the owners of code with old calls.
-- **Why:** an old call stops with an error after the update.
-- **How:** read RepoCensus' answer, then one request per repo.
-- **Next by:** Claude
-- **Next:** read the receipt for REQ_BreakDataIntoLaps_W007 when the start-up text lists it.
-- **Sean's part:** Unattended: none
-- **Duration:** Claude 30 min (a guess)
-- **Can start:** when the receipt is there
-- **Waits on:** a receipt or list from RepoCensus in this repo's mailbox
-- **As of:** 2026-12-27 20:03 (no receipt yet)
-- **W-items:**
-  - W007 (Claude, waiting): the repos with old calls are known and their owners told by a request. Resumes when: a receipt or list from RepoCensus is in this repo's mailbox
-    - Known so far (2026-12-27): RepoCensus' report of 2026-12-24 lists nine repos that depend on this library; whether they use old calls is not known. All 18 old call forms, in ten functions, stop with the error `MATLAB:TooManyInputs`; calls with only the required inputs still run.
+(no open cards)
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -57,6 +41,8 @@ Next IDs: Q010 · S001 · W013 · D014 · T002 · B002 · L001 · R001
 - B001 (closed): **Repro:** `fcn_Laps_breakDataIntoLaps(path, [1 0 3 4])`, or a radius of 0. **Expected:** an error, as the old "Fail conditions" comments say. **Actual:** accepted; a radius of 0 silently gives no laps. **Cause:** the DebugTools type `positive_...` accepts zero, by design (`strictlypositive_...` refuses it), so this library used the wrong type. **Fix:** a check for greater than zero in `fcn_Laps_checkZoneType` and `fcn_Laps_findPointZoneStartStopAndMinimum`. **Guard:** tests 20002, 20010, 20012 and 20001 in the four test scripts; three of them failed before the fix and pass after it.
 
 ## Finished (newest first)
+- 2026-12-27 W013 The ten functions accept their optional inputs by position again, next to Name=Value (D014): every old call form is tested, and the same input given both ways is an error. Compared with the code of release `BreakDataIntoLaps_2025_11_18` on the nine sample laps, 3873 calls: results are exactly the same, except zones of size zero (now an error), error IDs and texts, the axis labels of `fcn_Laps_plotLapsXY` (no longer meters), and the plot style `'p'` followed by `[]` as the figure (default colors). Fast mode takes the same time as before, within a few percent.
+- 2026-12-27 W007 Closed, no longer needed (D014): old calls keep working, so their owners need not be told. RepoCensus was told by a request (W014).
 - 2026-12-27 W009 The unused image and the 2025 release checklist are removed; local variable names with underscores (`start_zone_definition`) are accepted as they are, and new code follows naming rule C1 (D012).
 - 2026-12-27 W012 DebugTools was asked, by a request, to correct one description of an input type: it says "strictly positive", but the type accepts zero, on purpose. Nothing here waits for it.
 - 2026-12-27 W001 The Name=Value change, with the repo on template v1.10, is prepared, tested and handed over for release; closed by the release `BreakDataIntoLaps_2026_12_27` (after Sean's merge and release).

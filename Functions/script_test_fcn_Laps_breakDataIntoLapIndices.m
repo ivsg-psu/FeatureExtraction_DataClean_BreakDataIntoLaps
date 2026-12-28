@@ -37,6 +37,8 @@
 %   % * The TEST section starts as in the template
 %   % * The empty BUG section says so
 %   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -1087,6 +1089,66 @@ for ith_case = 1:length(wrongPaths)
         errorID = ME.identifier;
     end
     assert(strcmp(errorID,'Laps:breakDataIntoLapIndices:badPath'));
+end
+
+%% TEST case: optional inputs by position, the older form, give the same results
+figNum = 20013;
+titleString = sprintf('TEST case: optional inputs by position, the older form, give the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+sampleLaps    = fcn_Laps_fillSampleLaps(FigNum=-1);
+tempXYdata    = sampleLaps{9};
+startZone     = [10 3 0 0];   % Radius 10, 3 points must pass near [0,0]
+endZone       = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
+excursionZone = [30 3 0 -60]; % The same place, used as an excursion
+
+% One optional input: the end zone
+[laps1, entry1, exit1] = fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, endZone);
+[laps2, entry2, exit2] = fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, EndZone=endZone);
+assert(isequal(3,length(laps1)));
+assert(isequal({laps1,entry1,exit1},{laps2,entry2,exit2}));
+
+% Two: the end zone and the excursion zone; [] leaves the end zone out
+[laps1, entry1, exit1] = fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, [], excursionZone);
+[laps2, entry2, exit2] = fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, ExcursionZone=excursionZone);
+assert(~isempty(laps1));
+assert(isequal({laps1,entry1,exit1},{laps2,entry2,exit2}));
+
+% Three: fast mode, which opens no figure
+[laps3, entry3, exit3] = fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, [], excursionZone, -1);
+assert(isequal({laps1,entry1,exit1},{laps3,entry3,exit3}));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+% Three: a figure number, which plots into that figure
+laps4 = fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, [], excursionZone, figNum);
+assert(isequal(laps1,laps4));
+figHandle = findall(groot,'Type','figure','Number',figNum);
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: the same input given both ways, or a misspelled option, is an error
+figNum = 20014;
+titleString = sprintf('TEST case: the same input given both ways, or a misspelled option, is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+sampleLaps = fcn_Laps_fillSampleLaps(FigNum=-1);
+tempXYdata = sampleLaps{9};
+startZone  = [10 3 0 0];
+endZone    = [30 3 0 -60];
+wrongCalls = {
+    @() fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, endZone, EndZone=endZone),           'givenTwice';
+    @() fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, [], endZone, ExcursionZone=endZone), 'givenTwice';
+    @() fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, [], [], -1, FigNum=-1),              'givenTwice';
+    @() fcn_Laps_breakDataIntoLapIndices(tempXYdata, startZone, EndZoen=endZone, FigNum=-1),         'unknownOption';
+    };
+for ith_call = 1:size(wrongCalls,1)
+    errorID = '';
+    try
+        wrongCalls{ith_call,1}();
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,['Laps:breakDataIntoLapIndices:' wrongCalls{ith_call,2}]));
 end
 
 %% Fast Mode Tests

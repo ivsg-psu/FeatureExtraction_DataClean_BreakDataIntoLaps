@@ -1,4 +1,4 @@
-function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, options)
+function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, plotStyleByPosition, figNumByPosition, options)
 % fcn_Laps_plotPointZoneDefinition
 % Plots the point zone definition given by the input variable, zoneDefinition.
 %
@@ -14,6 +14,10 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -105,6 +109,9 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 %   % * Added the template version line (function v1.2)
 %   % * Section titles and the end of the file are as in the template; no
 %   %   % change to the code
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
 
 % TO-DO:
 %
@@ -119,8 +126,37 @@ function cellArrayOfPlotHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinitio
 % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
 arguments
     zoneDefinition
+    plotStyleByPosition = [] % Older form: the optional inputs by position
+    figNumByPosition = []
     options.PlotStyle = [] % Line spec such as 'r-'; [] for default colors
     options.FigNum = []    % Figure to plot into; [] for current figure, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+% MATLAB accepts shortened option names, so it takes the old call
+% (zone,'p',5), a star marker in figure 5, for PlotStyle=5. A plot style
+% is never a number, so a number there is that old call. The old call
+% (zone,'p',[]) cannot be told from PlotStyle=[], and plots in the default
+% colors.
+if isnumeric(options.PlotStyle) && ~isempty(options.PlotStyle)
+    plotStyleByPosition = 'p';
+    figNumByPosition = options.PlotStyle;
+    options.PlotStyle = [];
+end
+if ~isempty(plotStyleByPosition)
+    if ~isempty(options.PlotStyle)
+        error('Laps:plotPointZoneDefinition:givenTwice', ...
+            'The plot style is given twice: by position and as PlotStyle. Give it once.');
+    end
+    options.PlotStyle = plotStyleByPosition;
+end
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:plotPointZoneDefinition:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks

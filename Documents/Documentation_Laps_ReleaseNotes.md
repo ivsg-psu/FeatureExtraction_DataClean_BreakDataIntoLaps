@@ -2,26 +2,25 @@
 
 *What changed in each release of FeatureExtraction_DataClean_BreakDataIntoLaps, newest first. The README and the demo script point here; the full notes are kept nowhere else.*
 
-## BreakDataIntoLaps_2026_12_27: Name=Value inputs (breaking change)
+## BreakDataIntoLaps_2026_12_27: Name=Value inputs
 
 **What may break**
 
-* Optional inputs are now Name=Value pairs (EndZone, ExcursionZone, MinPointsInZone, PlotStyle, FigNum). Optional inputs given by position stop with an error. Leave out any option you gave as `[]`. MATLAB R2021a or later is required. Change old calls like this:
-
-  | Old call | New call |
-  |---|---|
-  | `fcn_Laps_breakDataIntoLaps(path, startZone, endZone, excursionZone, 1)` | `fcn_Laps_breakDataIntoLaps(path, startZone, EndZone=endZone, ExcursionZone=excursionZone, FigNum=1)` |
-  | `fcn_Laps_breakDataIntoLapIndices(path, startZone, endZone, excursionZone, 1)` | `fcn_Laps_breakDataIntoLapIndices(path, startZone, EndZone=endZone, ExcursionZone=excursionZone, FigNum=1)` |
-  | `fcn_Laps_findPointZoneStartStopAndMinimum(path, center, radius, 4, 1)` | `fcn_Laps_findPointZoneStartStopAndMinimum(path, center, radius, MinPointsInZone=4, FigNum=1)` |
-  | `fcn_Laps_findSegmentZoneStartStop(path, segment, 1)` | `fcn_Laps_findSegmentZoneStartStop(path, segment, FigNum=1)` |
-  | `fcn_Laps_plotZoneDefinition(zone, 'g', 1)` | `fcn_Laps_plotZoneDefinition(zone, PlotStyle='g', FigNum=1)` |
-  | `fcn_Laps_plotLapsXY(laps, 1)` | `fcn_Laps_plotLapsXY(laps, FigNum=1)` |
-  | `fcn_Laps_fillSampleLaps(-1)` | `fcn_Laps_fillSampleLaps(FigNum=-1)` |
-
-  `fcn_Laps_plotPointZoneDefinition` and `fcn_Laps_plotSegmentZoneDefinition` change like `fcn_Laps_plotZoneDefinition`.
+* A point zone with a radius of 0, or with 0 points, now gives an error. Before, it was accepted.
+* MATLAB R2021a or later is required.
+* One rare plotting call changes its look: the plot style `'p'` (star marker) followed by `[]` as the figure, as in `fcn_Laps_plotZoneDefinition(zone, 'p', [])`, now plots in the default colors. Leave out the `[]`.
 * Error IDs and texts for wrong inputs are new. The functions no longer use DebugTools' input checks. The same wrong inputs are still errors, now each with its own ID, `Laps:<function>:<what>` (for example `Laps:checkZoneType:badZone`). Code that catches these errors by their old ID (`MyFunction:fileNotFound`) or by their text must be changed.
 
 **What is new**
+
+* Optional inputs can be given as Name=Value pairs, in any order (EndZone, ExcursionZone, MinPointsInZone, PlotStyle, FigNum). The older form, by position, still works, so old calls need no change. Giving the same input both ways is an error. New code is best written like this:
+
+  | Older form | Name=Value form |
+  |---|---|
+  | `fcn_Laps_breakDataIntoLaps(path, startZone, endZone, [], 1)` | `fcn_Laps_breakDataIntoLaps(path, startZone, EndZone=endZone, FigNum=1)` |
+  | `fcn_Laps_findPointZoneStartStopAndMinimum(path, center, radius, 4, 1)` | `fcn_Laps_findPointZoneStartStopAndMinimum(path, center, radius, MinPointsInZone=4, FigNum=1)` |
+  | `fcn_Laps_plotZoneDefinition(zone, 'g', 1)` | `fcn_Laps_plotZoneDefinition(zone, PlotStyle='g', FigNum=1)` |
+  | `fcn_Laps_fillSampleLaps(-1)` | `fcn_Laps_fillSampleLaps(FigNum=-1)` |
 
 * Demos as panels: script_demo_Laps opens a menu of six demos, each played step by step in one figure, with buttons to step back and forward. Each has an explanation file, `Documents/Documentation_Laps_DemoExplanation_<topic>.md`. They replace the examples that ran one after the other in script_demo_Laps.
 * Paths can be in any flat X-Y frame and any one unit of length, as long as the zones use the same. fcn_Laps_plotLapsXY no longer labels its axes in meters.
@@ -32,7 +31,7 @@
 
 **Fixed**
 
-* A point zone with a radius of 0, or with 0 points, was accepted. Both now give an error.
+* A point zone with a radius of 0, or with 0 points, no longer passes the input checks.
 * The error message for a wrong zone gave the wrong sizes.
 * In hidden runs a plot could land in another figure. Every plotting call now names its axes.
 * Wrong inputs and 3D zones are now tested; before, those tests never ran. Five test cases that checked a plot never asked for one.

@@ -31,6 +31,8 @@
 %   % * The TEST section starts as in the template
 %   % * The empty BUG section says so
 %   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -592,6 +594,55 @@ assert(all(flags_didError));
 % The same call with good inputs works
 zone_start_indices = fcn_Laps_findPointZoneStartStopAndMinimum(query_path,[0.05 0],0.23,MinPointsInZone=3);
 assert(~isempty(zone_start_indices));
+
+%% TEST case: optional inputs by position, the older form, give the same results
+figNum = 20002;
+titleString = sprintf('TEST case: optional inputs by position, the older form, give the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+straightPath = [(-1:0.1:1)' zeros(21,1)]; % Points 0.1 apart along the X axis
+zoneCenter = [0 0];
+zoneRadius = 0.25; % 5 points are inside: -0.2, -0.1, 0, 0.1 and 0.2
+
+% One optional input: the number of points. 5 are enough, 6 are too many
+[start1, end1, min1] = fcn_Laps_findPointZoneStartStopAndMinimum(straightPath, zoneCenter, zoneRadius, 5);
+[start2, end2, min2] = fcn_Laps_findPointZoneStartStopAndMinimum(straightPath, zoneCenter, zoneRadius, MinPointsInZone=5);
+assert(isequal([9 13 11],[start1 end1 min1]));
+assert(isequal([start1 end1 min1],[start2 end2 min2]));
+assert(isempty(fcn_Laps_findPointZoneStartStopAndMinimum(straightPath, zoneCenter, zoneRadius, 6)));
+
+% Two: fast mode, which opens no figure
+[start3, end3, min3] = fcn_Laps_findPointZoneStartStopAndMinimum(straightPath, zoneCenter, zoneRadius, 5, -1);
+assert(isequal([start1 end1 min1],[start3 end3 min3]));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+% Two: [] uses the default of 3 points, and a figure number plots into it
+[start4, end4, min4] = fcn_Laps_findPointZoneStartStopAndMinimum(straightPath, zoneCenter, zoneRadius, [], figNum);
+assert(isequal([start1 end1 min1],[start4 end4 min4]));
+figHandle = findall(groot,'Type','figure','Number',figNum);
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: the same input given both ways, or a misspelled option, is an error
+figNum = 20003;
+titleString = sprintf('TEST case: the same input given both ways, or a misspelled option, is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+straightPath = [(-1:0.1:1)' zeros(21,1)];
+wrongCalls = {
+    @() fcn_Laps_findPointZoneStartStopAndMinimum(straightPath, [0 0], 0.25, 5, MinPointsInZone=5), 'givenTwice';
+    @() fcn_Laps_findPointZoneStartStopAndMinimum(straightPath, [0 0], 0.25, [], -1, FigNum=-1),    'givenTwice';
+    @() fcn_Laps_findPointZoneStartStopAndMinimum(straightPath, [0 0], 0.25, MinPionts=5),          'unknownOption';
+    };
+for ith_call = 1:size(wrongCalls,1)
+    errorID = '';
+    try
+        wrongCalls{ith_call,1}();
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,['Laps:findPointZoneStartStopAndMinimum:' wrongCalls{ith_call,2}]));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

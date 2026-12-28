@@ -30,6 +30,8 @@
 %   % * The TEST section starts as in the template
 %   % * The empty BUG section says so
 %   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -117,6 +119,36 @@ for ith_path = 1:length(sampleLaps)
     assert(size(sampleLaps{ith_path},1)>=2);
     assert(all(isfinite(sampleLaps{ith_path}),'all'));
 end
+
+%% TEST case: the figure number by position, the older form, gives the same results
+figNum = 20002;
+titleString = sprintf('TEST case: the figure number by position, the older form, gives the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+expectedLaps = fcn_Laps_fillSampleLaps(FigNum=-1);
+
+% Fast mode, which opens no figure
+assert(isequal(expectedLaps, fcn_Laps_fillSampleLaps(-1)));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+% A figure number, which plots into that figure
+assert(isequal(expectedLaps, fcn_Laps_fillSampleLaps(figNum)));
+figHandle = findall(groot,'Type','figure','Number',figNum);
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: the figure number given both ways is an error
+figNum = 20003;
+titleString = sprintf('TEST case: the figure number given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+errorID = '';
+try
+    fcn_Laps_fillSampleLaps(-1, FigNum=-1);
+catch ME
+    errorID = ME.identifier;
+end
+assert(strcmp(errorID,'Laps:fillSampleLaps:givenTwice'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

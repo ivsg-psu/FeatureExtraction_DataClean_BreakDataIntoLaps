@@ -34,6 +34,8 @@
 %   % * The empty BUG section says so
 %   % * The FAST section no longer says there is no fast mode
 %   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -183,6 +185,34 @@ for ith_zone = 1:length(wrongZones)
         assert(contains(errorMessage,'start_definition input must be a zone type'));
     end
 end
+
+%% TEST case: the figure number by position, the older form, gives the same results
+figNum = 20003;
+titleString = sprintf('TEST case: the figure number by position, the older form, gives the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+zones = {[5 3 1 2]; [1 2; 3 4]}; % A point zone and a segment zone
+for ith_zone = 1:length(zones)
+    [expectedFlag, expectedZone] = fcn_Laps_checkZoneType(zones{ith_zone}, 'start_definition', FigNum=-1);
+    for oldFigNum = {-1, [], figNum} % Fast mode, left out, and a figure number
+        [actualFlag, actualZone] = fcn_Laps_checkZoneType(zones{ith_zone}, 'start_definition', oldFigNum{1});
+        assert(isequal(expectedFlag,actualFlag));
+        assert(isequal(expectedZone,actualZone));
+    end
+end
+
+%% TEST case: the figure number given both ways is an error
+figNum = 20004;
+titleString = sprintf('TEST case: the figure number given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+errorID = '';
+try
+    fcn_Laps_checkZoneType([5 3 1 2], 'start_definition', -1, FigNum=-1);
+catch ME
+    errorID = ME.identifier;
+end
+assert(strcmp(errorID,'Laps:checkZoneType:givenTwice'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

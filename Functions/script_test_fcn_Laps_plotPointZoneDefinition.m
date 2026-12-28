@@ -38,6 +38,8 @@
 %   % * Removed commented-out code from the fast-mode section
 %   % * The TEST section starts as in the template
 %   % * The empty BUG section says so
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways
 
 % TO-DO:
 %
@@ -291,6 +293,61 @@ for ith_case = 1:length(wrongZones)
         errorID = ME.identifier;
     end
     assert(strcmp(errorID,'Laps:plotPointZoneDefinition:badZone'));
+end
+
+%% TEST case: plot style and figure number by position, the older form, give the same plot
+figNum = 20002;
+titleString = sprintf('TEST case: plot style and figure number by position, the older form, give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+otherFigure = figure(200021); clf(otherFigure); % Now the current figure
+
+zoneDefinition = [5 3 1 2];
+looks = {'Color','LineStyle','Marker','LineWidth','XData','YData'}; % What is compared
+
+% MATLAB reads (zone,'p',figNum) as PlotStyle=figNum, since it accepts
+% shortened option names; the function must still see the style 'p'
+for plotStyle = {'g', 'r-', 'b--', 'p', []} % [] leaves the style out
+    % Style and figure number: the plot goes into that figure
+    clf(figHandle);
+    oldHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, plotStyle{1}, figNum);
+    oldLook = get(oldHandles{1},looks);
+    assert(isequal(figHandle,ancestor(oldHandles{1},'figure')));
+    clf(figHandle);
+    newHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, PlotStyle=plotStyle{1}, FigNum=figNum);
+    assert(isequal(oldLook,get(newHandles{1},looks)));
+
+    % Style only, then style and -1: the plot goes into the current figure
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    oldHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, plotStyle{1});
+    assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
+    assert(isequal(oldLook,get(oldHandles{1},looks)));
+    clf(otherFigure); set(groot,'CurrentFigure',otherFigure);
+    oldHandles = fcn_Laps_plotPointZoneDefinition(zoneDefinition, plotStyle{1}, -1);
+    assert(isequal(otherFigure,ancestor(oldHandles{1},'figure')));
+    assert(isequal(oldLook,get(oldHandles{1},looks)));
+end
+close(otherFigure);
+
+%% TEST case: the same input given both ways is an error
+figNum = 20003;
+titleString = sprintf('TEST case: the same input given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+zoneDefinition = [5 3 1 2];
+callsGivenTwice = {
+    @() fcn_Laps_plotPointZoneDefinition(zoneDefinition, 'g', PlotStyle='r');
+    @() fcn_Laps_plotPointZoneDefinition(zoneDefinition, 'g', figNum, FigNum=figNum);
+    @() fcn_Laps_plotPointZoneDefinition(zoneDefinition, 'p', figNum, FigNum=figNum);
+    };
+for ith_call = 1:length(callsGivenTwice)
+    errorID = '';
+    try
+        callsGivenTwice{ith_call}();
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:plotPointZoneDefinition:givenTwice'));
 end
 
 %% Fast Mode Tests

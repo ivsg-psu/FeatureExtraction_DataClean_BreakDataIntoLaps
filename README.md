@@ -338,6 +338,15 @@ setenv("MATLABFLAG_LAPS_FLAG_CHECK_INPUTS","0");
 setenv("MATLABFLAG_LAPS_FLAG_DO_DEBUG","0");
 ```
 
+The older form, with the optional inputs given by position, still works, so older code runs without changes. The order is the one shown in each function's help, and [] leaves an input out. These two calls do the same:
+
+```matlab
+laps = fcn_Laps_breakDataIntoLaps(inputPath, [10 3 0 0], [30 3 0 -60], [], 1);
+laps = fcn_Laps_breakDataIntoLaps(inputPath, [10 3 0 0], EndZone=[30 3 0 -60], FigNum=1);
+```
+
+Please use Name=Value in new code. Giving the same input both ways is an error.
+
 Option names are always checked, even in fast mode. Note that MATLAB matches option names case-insensitively and accepts unambiguous partial names, so `EndZon=` and `endzone=` both work as `EndZone=`, while a misspelling such as `EndZoen=` is an error. This matching cannot be turned off, so please write the full, correctly cased option names; this also keeps the code consistent with Python, where keyword names must match exactly.
 
 <a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
@@ -415,7 +424,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Release notes
 
-The notes of every release are in [Documents/Documentation_Laps_ReleaseNotes.md](Documents/Documentation_Laps_ReleaseNotes.md). Release BreakDataIntoLaps_2026_12_27 changed how optional inputs are given (Name=Value): that file shows how to change old calls.
+The notes of every release are in [Documents/Documentation_Laps_ReleaseNotes.md](Documents/Documentation_Laps_ReleaseNotes.md). Release BreakDataIntoLaps_2026_12_27 added Name=Value optional inputs; the older form, by position, still works.
 
 <a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
 

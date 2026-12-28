@@ -59,6 +59,9 @@
 %   % * The TEST section starts as in the template
 %   % * The empty BUG section says so
 %   % * The speed comparison says what it times, and how long it takes
+%   % * Added tests of the older call form, optional inputs by position,
+%   %   % and of the same input given both ways; test 20011 no longer
+%   %   % expects that form to be rejected
 
 % TO-DO:
 %
@@ -747,9 +750,9 @@ assert(isequal(exitInOneOrder, exitInOtherOrder));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-%% TEST case: How option names are matched, and old positional calls are rejected
+%% TEST case: How option names are matched
 figNum = 20011;
-titleString = sprintf('TEST case: How option names are matched, and old positional calls are rejected');
+titleString = sprintf('TEST case: How option names are matched');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
@@ -771,23 +774,14 @@ lapsWithLowerCaseName = fcn_Laps_breakDataIntoLaps(tempXYdata, start_definition,
 assert(isequal(lapsWithFullName, lapsWithLowerCaseName));
 
 % A misspelled name that is not the start of any option name is an error,
-% even in fast mode, because the arguments block always checks option names
-didError = false;
+% even in fast mode
+errorID = '';
 try
     fcn_Laps_breakDataIntoLaps(tempXYdata, start_definition, EndZoen=end_definition, FigNum=-1);
-catch
-    didError = true;
+catch ME
+    errorID = ME.identifier;
 end
-assert(didError);
-
-% The old positional style for optional inputs is no longer accepted
-didError = false;
-try
-    fcn_Laps_breakDataIntoLaps(tempXYdata, start_definition, end_definition, [], -1);
-catch
-    didError = true;
-end
-assert(didError);
+assert(strcmp(errorID,'Laps:breakDataIntoLaps:unknownOption'));
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
@@ -884,6 +878,69 @@ for ith_case = 1:length(wrongPaths)
     end
     assert(strcmp(errorID,'Laps:breakDataIntoLaps:badPath'));
 end
+
+%% TEST case: optional inputs by position, the older form, give the same results
+figNum = 20016;
+titleString = sprintf('TEST case: optional inputs by position, the older form, give the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+tempXYdata = fcn_INTERNAL_loadExampleXYData(9);
+startZone     = [10 3 0 0];   % Radius 10, 3 points must pass near [0,0]
+endZone       = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
+excursionZone = [30 3 0 -60]; % The same place, used as an excursion
+
+% One optional input: the end zone
+[laps1, entry1, exit1] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, endZone);
+[laps2, entry2, exit2] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, EndZone=endZone);
+assert(isequal(3,length(laps1)));
+assert(isequal({laps1,entry1,exit1},{laps2,entry2,exit2}));
+
+% Two: the end zone and the excursion zone; [] leaves the end zone out
+[laps1, entry1, exit1] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], excursionZone);
+[laps2, entry2, exit2] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, ExcursionZone=excursionZone);
+assert(~isempty(laps1));
+assert(isequal({laps1,entry1,exit1},{laps2,entry2,exit2}));
+
+% Three: fast mode, which opens no figure
+[laps3, entry3, exit3] = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], excursionZone, -1);
+assert(isequal({laps1,entry1,exit1},{laps3,entry3,exit3}));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+% Three: a figure number, which plots into that figure
+laps4 = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], excursionZone, figNum);
+assert(isequal(laps1,laps4));
+figHandle = findall(groot,'Type','figure','Number',figNum);
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: the same input given both ways is an error
+figNum = 20017;
+titleString = sprintf('TEST case: the same input given both ways is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+tempXYdata = fcn_INTERNAL_loadExampleXYData(9);
+startZone = [10 3 0 0];
+endZone   = [30 3 0 -60];
+callsGivenTwice = {
+    @() fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, endZone, EndZone=endZone);
+    @() fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], endZone, ExcursionZone=endZone);
+    @() fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], [], -1, FigNum=-1);
+    };
+for ith_call = 1:length(callsGivenTwice)
+    errorID = '';
+    try
+        callsGivenTwice{ith_call}();
+    catch ME
+        errorID = ME.identifier;
+    end
+    assert(strcmp(errorID,'Laps:breakDataIntoLaps:givenTwice'));
+end
+
+% An input left out with [] may be given by name, and forms can be mixed
+laps1 = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, [], EndZone=endZone);
+laps2 = fcn_Laps_breakDataIntoLaps(tempXYdata, startZone, endZone, FigNum=-1);
+assert(isequal(3,length(laps1)));
+assert(isequal(laps1,laps2));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

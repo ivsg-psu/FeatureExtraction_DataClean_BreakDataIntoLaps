@@ -1,4 +1,4 @@
-function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
+function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, figNumByPosition, options)
 % fcn_Laps_plotLapsXY
 % Plots the XY positions of a set of laps, each given as a path. This is a
 % modified version of fcn_Path_plotTraversalsXY from the "Path" library of
@@ -11,6 +11,10 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      inputs, in any order. Any option not given takes its default.
+%
+%      The older form, with the optional inputs given by position in the
+%      order shown above, still works; [] leaves one out. Use Name=Value
+%      in new code. The same input given both ways is an error.
 %
 % INPUTS:
 %
@@ -98,6 +102,9 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 %   % * Added the template version line (function v1.2)
 %   % * Section titles and the end of the file are as in the template; no
 %   %   % change to the code
+%   % * Optional inputs given by position, as before 2026_11_18, work
+%   %   % again next to Name=Value. The same input given both ways is an
+%   %   % error
 
 % TO-DO:
 %
@@ -114,7 +121,18 @@ function cellArrayOfPlotHandles = fcn_Laps_plotLapsXY(cellArrayOfPaths, options)
 % the MATLABFLAG_LAPS_FLAG_CHECK_INPUTS environment variable.
 arguments
     cellArrayOfPaths
+    figNumByPosition = [] % Older form: the optional inputs by position
     options.FigNum = [] % Figure to plot into; [] for current figure, -1 for fast mode
+end
+
+% The older form gives the optional inputs by position. Put them into
+% options, which is all the code below reads.
+if ~isempty(figNumByPosition)
+    if ~isempty(options.FigNum)
+        error('Laps:plotLapsXY:givenTwice', ...
+            'The figure number is given twice: by position and as FigNum. Give it once.');
+    end
+    options.FigNum = figNumByPosition;
 end
 
 %% Debugging and Input checks
