@@ -56,3 +56,8 @@ Affects: W008.
 ## D010 · 2026-12-27 05:16 ET · the Kit's default, told to Sean
 The release keeps the name `BreakDataIntoLaps_2026_12_27` (or the date of the day): installers know older copies by that first word. `Images/Laps_MainImage.jpg` stays unless Sean says otherwise.  ← Q009 A
 Affects: W001, W009.
+
+## D011 · 2026-12-27 20:00 ET · Sean Brennan (in the Kit's chat, passed on by the Kit's session)
+T001 passed: "Laps looks good, and demos are especially well done. From Sean's checking, Laps is ready for release. Please ensure there's no remaining to-do items, W items, open cards, known bugs, etc. Once that's confirmed, please have it merge all changes such that it is ready for release and session shut down immediately after the release. Then please share merge and release copy/paste notes."
+The merge into `main` and the release stay Sean's own clicks.
+Affects: T001, W001.
